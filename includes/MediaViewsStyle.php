@@ -35,12 +35,17 @@ final class MediaViewsStyle
      *
      * @var list<string>
      */
+    // A class constant records no line coverage, so no test can cover these mutants; the Integration
+    // suite pins the value against core's own registration instead.
+    // @pest-mutate-ignore: RemoveArrayItem
     public const CORE_DEPS = ['buttons', 'dashicons', 'wp-mediaelement'];
 
     /**
      * Filters whether the stylesheet is forced on the current admin screen.
      *
-     * Receives the default (true on a block editor screen) and the screen.
+     * Receives the default (true on a block editor screen) and the screen. The
+     * calls below write the name out, because WordPressCS cannot read a hook
+     * name's prefix through a constant.
      */
     public const LOAD_FILTER = 'uamswp_media_views_fix_load';
 
@@ -96,7 +101,7 @@ final class MediaViewsStyle
     {
         $load = $screen instanceof WP_Screen && $screen->is_block_editor();
 
-        return (bool) apply_filters(self::LOAD_FILTER, $load, $screen);
+        return (bool) apply_filters('uamswp_media_views_fix_load', $load, $screen);
     }
 
     /**
@@ -135,7 +140,7 @@ final class MediaViewsStyle
         $styles->add_data(self::HANDLE, 'rtl', 'replace');
         $styles->add_data(self::HANDLE, 'suffix', $suffix);
 
-        do_action(self::REREGISTERED_ACTION, $reason, $deps);
+        do_action('uamswp_media_views_fix_reregistered', $reason, $deps);
 
         wp_trigger_error(
             __METHOD__,
