@@ -2,7 +2,12 @@
 
 **Guides**
 
+- [Adding a runtime folder](Adding-a-runtime-folder.md)
 - [Cutting a release](Cutting-a-release.md)
+
+**Troubleshooting**
+
+- [Troubleshooting](Troubleshooting.md)
 
 **Reference**
 
