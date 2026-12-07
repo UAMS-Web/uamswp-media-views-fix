@@ -16,7 +16,10 @@ The [README](https://github.com/UAMS-Web/uamswp-media-views-fix#readme) covers t
 ## Reference
 
 - [Continuous integration](Continuous-integration.md): the jobs in `ci.yml`, the shared chain it calls, and the `CI` check.
+- [README](https://github.com/UAMS-Web/uamswp-media-views-fix#readme): the problem, the install steps, the filter, the hooks and the upstream status.
 
 ## Project
 
 - [Project](Project.md): where the plugin is developed, the decision log, and how to report a problem.
+- [Report a problem](https://github.com/UAMS-Web/uamswp-media-views-fix/issues): an issue in the repository, with what happened and what you expected.
+- [Repository](https://github.com/UAMS-Web/uamswp-media-views-fix): the code, and `docs/wiki/`, where these pages are edited.
