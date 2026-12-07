@@ -84,11 +84,24 @@ composer test:phpcs                   # WordPress security sniffs
 composer test:refactor                # Rector, dry run
 composer check:archive                # the download holds only what the plugin runs
 npm ci && npm run spell               # cspell, with cspell.json and project-words.txt
+LINT_PHP=/path/to/php8.2 composer lint:floor   # parse the shipped files on the PHP floor
 ```
 
-The integration suite boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**. Create one that nothing else uses (`mysql -u root -e 'CREATE DATABASE uamswp_media_views_fix_tests'`), check the plugin out inside a WordPress install or point `WP_TESTS_ABSPATH` at a core copy, and set `WP_MULTISITE=1` to run it as a multisite.
+The integration suite boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**. Create one that nothing else uses (`mysql -u root -e 'CREATE DATABASE uamswp_media_views_fix_tests'`), check the plugin out inside a WordPress install (`wp-content/plugins/<slug>`) or point `WP_TESTS_ABSPATH` at a core copy, such as one fetched with `wp core download --path=/tmp/wordpress --version=7.1.5`, and set `WP_MULTISITE=1` to run it as a multisite. `WP_TESTS_DB_NAME`, `WP_TESTS_DB_USER`, `WP_TESTS_DB_PASSWORD` and `WP_TESTS_DB_HOST` override the defaults, and the bootstrap refuses to run against the install's own database.
 
-The checks that run on every pull request, releases and the download keep-list are on the wiki: [Continuous integration](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Continuous-integration) and [Cutting a release](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Cutting-a-release).
+The wiki covers [Continuous integration](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Continuous-integration), [Cutting a release](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Cutting-a-release), [Adding a runtime folder](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Adding-a-runtime-folder) and [Troubleshooting](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Troubleshooting).
+
+## The download keep-list
+
+`.gitattributes` excludes everything from a branch download and names back only what the plugin runs, and `composer check:archive` and CI fail a change that ships anything else. [Adding a runtime folder](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Adding-a-runtime-folder) explains why and how to add a folder to it.
+
+## Cut a release
+
+[Cutting a release](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Cutting-a-release) covers raising the version, publishing the release, and the upload ZIP that `release.yml` attaches to it. Sites deploy a branch through WP Pusher, so nothing is built at deploy time.
+
+## Public by default
+
+The repository is public and runs its checks in GitHub Actions (`.github/workflows/ci.yml`), which calls the shared chain in `UAMS-Web/uams-ci-workflows`. [Continuous integration](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Continuous-integration) lists its jobs, the pins and the checks a ruleset requires.
 
 ## Credits
 
