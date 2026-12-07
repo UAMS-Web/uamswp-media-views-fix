@@ -4,9 +4,11 @@
  * Stand-ins for the WordPress core classes the plugin uses, for the Unit suite only.
  *
  * `WP_Styles` keeps a registry, a queue and a done list with the same `query()`
- * answers core gives for 'registered', 'enqueued' and 'done', and records what
- * `do_items()` printed, so a test can read the outcome rather than mock each call.
- * The Integration suite runs the same code against the real classes.
+ * answers core gives for 'registered', 'enqueued' and 'done', so a test can read
+ * the outcome rather than mock each call; tests/Support/RecordingStyles.php adds
+ * a record of what was printed. `WP_Screen` only exists to be mocked. PHPStan
+ * reads the WordPress stubs instead of this file. The Integration suite runs the
+ * same code against the real classes.
  */
 
 declare(strict_types=1);
@@ -40,9 +42,6 @@ if (! class_exists('WP_Styles')) {
 
         /** @var list<string> */
         public array $done = [];
-
-        /** @var list<string> */
-        public array $printed = [];
 
         /**
          * @param  array<string>  $deps
@@ -90,12 +89,16 @@ if (! class_exists('WP_Styles')) {
         }
 
         /**
+         * Mark the named handles done, as printing them would.
+         *
+         * @param  string|list<string>|false  $handles
          * @return list<string>
          */
-        public function do_items(string $handle): array
+        public function do_items($handles = false, $group = false): array
         {
-            $this->printed[] = $handle;
-            $this->done[] = $handle;
+            foreach ((array) $handles as $handle) {
+                $this->done[] = (string) $handle;
+            }
 
             return $this->done;
         }
@@ -105,11 +108,9 @@ if (! class_exists('WP_Styles')) {
 if (! class_exists('WP_Screen')) {
     class WP_Screen
     {
-        public function __construct(private bool $blockEditor = false) {}
-
         public function is_block_editor(): bool
         {
-            return $this->blockEditor;
+            return false;
         }
     }
 }
