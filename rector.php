@@ -25,8 +25,8 @@ return RectorConfig::configure()
         // callable is a new Closure on every call, so it could never be removed.
         ArrayToFirstClassCallableRector::class,
         // WP_Screen::is_block_editor() takes an optional setter argument in core, which the
-        // pinned 6.8 stubs omit; the Integration suite uses it to mark a screen as the block editor.
-        RemoveExtraParametersRector::class => [__DIR__.'/tests/Integration'],
+        // pinned 6.8 stubs omit; both suites use it to mark a screen as the block editor.
+        RemoveExtraParametersRector::class => [__DIR__.'/tests/Integration', __DIR__.'/tests/Unit'],
     ])
     ->withPreparedSets(
         deadCode: true,

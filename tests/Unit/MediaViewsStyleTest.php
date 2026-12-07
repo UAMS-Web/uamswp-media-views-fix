@@ -11,7 +11,6 @@ declare(strict_types=1);
 use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
-use Mockery\MockInterface;
 use UAMSWeb\MediaViewsFix\MediaViewsStyle;
 use UAMSWeb\MediaViewsFix\Tests\Support\RecordingStyles;
 
@@ -30,13 +29,14 @@ function media_views_test_styles(string ...$handles): RecordingStyles
 }
 
 /**
- * A screen whose is_block_editor() answers as given.
+ * A screen whose is_block_editor() answers as given, set the way core sets it.
+ *
+ * WP_Screen is final and its constructor private, so it is neither mocked nor constructed.
  */
 function media_views_test_screen(bool $blockEditor): WP_Screen
 {
-    /** @var WP_Screen&MockInterface $screen */
-    $screen = Mockery::mock(WP_Screen::class);
-    $screen->allows('is_block_editor')->andReturn($blockEditor);
+    $screen = (new ReflectionClass(WP_Screen::class))->newInstanceWithoutConstructor();
+    $screen->is_block_editor($blockEditor);
 
     return $screen;
 }

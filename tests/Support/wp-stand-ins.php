@@ -6,7 +6,7 @@
  * `WP_Styles` keeps a registry, a queue and a done list with the same `query()`
  * answers core gives for 'registered', 'enqueued' and 'done', so a test can read
  * the outcome rather than mock each call; tests/Support/RecordingStyles.php adds
- * a record of what was printed. `WP_Screen` only exists to be mocked. PHPStan
+ * a record of what was printed. `WP_Screen` is final with a private constructor, as in core. PHPStan
  * reads the WordPress stubs instead of this file. The Integration suite runs the
  * same code against the real classes.
  */
@@ -106,11 +106,22 @@ if (! class_exists('WP_Styles')) {
 }
 
 if (! class_exists('WP_Screen')) {
-    class WP_Screen
+    final class WP_Screen
     {
-        public function is_block_editor(): bool
+        private bool $blockEditor = false;
+
+        private function __construct() {}
+
+        /**
+         * Read the flag, or set it first when given, as core's WP_Screen::is_block_editor() does.
+         */
+        public function is_block_editor(?bool $set = null): bool
         {
-            return false;
+            if ($set !== null) {
+                $this->blockEditor = $set;
+            }
+
+            return $this->blockEditor;
         }
     }
 }
