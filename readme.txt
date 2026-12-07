@@ -14,7 +14,7 @@ Loads the classic media modal stylesheet on block editor screens, so the wp.medi
 
 On WordPress 7.1.5 `media-views.css` does not reach the block editor screen. Core blocks open the new media modal and are unaffected, but ACF image, gallery and file fields open the classic `wp.media` modal, which then renders unstyled.
 
-The cause: while the block editor collects the editor iframe's assets, WordPress swaps its script and style registries for throwaway copies. An ACF field rendered then calls `wp_enqueue_media()`, whose enqueues are discarded but which still counts as fired, so the page's own call does nothing and none of the media scripts load. This plugin runs `wp_enqueue_media()` again when that happened.
+The cause: while the block editor collects the editor iframe's assets, WordPress swaps its script and style registries for throwaway copies. An ACF field rendered then calls `wp_enqueue_media()`, whose enqueues are discarded but which still counts as fired, so the page's own call does nothing and none of the media scripts load. This plugin runs `wp_enqueue_media()` again when that happened. Callbacks on the `wp_enqueue_media` action therefore run twice on an affected screen: once into the discarded registries, and once for real.
 
 It also enqueues the stylesheet early on block editor screens, registers it again when its registration is missing or has a missing dependency, and prints it in the footer when the media modal was asked for after the head printed. The `uamswp_media_views_fix_load` filter adds other admin screens.
 

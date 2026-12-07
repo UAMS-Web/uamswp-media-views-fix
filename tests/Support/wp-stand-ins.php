@@ -3,7 +3,7 @@
 /**
  * Stand-ins for the WordPress core classes the plugin uses, for the Unit suite only.
  *
- * `WP_Post` carries only the ID the plugin reads. `WP_Styles` keeps a registry, a queue and a done list with the same `query()`
+ * `WP_Styles` keeps a registry, a queue and a done list with the same `query()`
  * answers core gives for 'registered', 'enqueued' and 'done', so a test can read
  * the outcome rather than mock each call; tests/Support/RecordingStyles.php adds
  * a record of what was printed. `WP_Screen` is final with a private constructor, as in core. PHPStan
@@ -126,6 +126,7 @@ if (! class_exists('WP_Screen')) {
     }
 }
 
+// WP_Post carries only the ID the plugin reads.
 if (! class_exists('WP_Post')) {
     final class WP_Post
     {

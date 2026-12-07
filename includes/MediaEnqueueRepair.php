@@ -70,7 +70,7 @@ final class MediaEnqueueRepair
         do_action('uamswp_media_views_fix_media_repaired', $args);
         wp_trigger_error(
             __METHOD__,
-            esc_html('wp_enqueue_media() had fired, but none of its scripts were on this page: it ran against the registries collected for the editor iframe. Ran it again.'),
+            'wp_enqueue_media() had fired, but none of its scripts were on this page: it ran against the registries collected for the editor iframe. Ran it again.',
             E_USER_NOTICE
         );
 
