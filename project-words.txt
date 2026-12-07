@@ -18,13 +18,18 @@
 # This plugin's own words, each a name that cannot be reworded: `dashicons` and `mediaelement` are parts of
 # the core style handles `dashicons` and `wp-mediaelement` that `media-views` depends on; `Trac` is the name of
 # WordPress core's issue tracker.
+# `audiovideo`, `iframed` and `imgareaselect` are parts of the core handles `media-audiovideo` and `imgareaselect`
+# and of the core function `_wp_get_iframed_editor_assets()` that the media enqueue repair names.
 ABSPATH
 ampcode
+audiovideo
 cntrl
 dashicons
 esac
 frontmatter
 gsub
+iframed
+imgareaselect
 inrun
 inscore
 intests
