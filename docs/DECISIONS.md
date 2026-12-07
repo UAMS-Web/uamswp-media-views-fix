@@ -61,3 +61,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Bracketing `enqueue_block_assets` and restoring the count when the action fired inside it, which lets core's own call run in its place but depends on telling the iframe's call of that action from the page's. Patching ACF to skip `acf_enqueue_uploader()` while rendering a block, which is a vendor patch and leaves other callers exposed. Enqueuing the missing handles by name, which skips the localization, templates and callbacks `wp_enqueue_media()` sets up.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/7
+
+## 2026-12-07 Keeping the repair notice as it is (#9)
+
+**Decision.** `MediaEnqueueRepair` keeps raising an `E_USER_NOTICE` through `wp_trigger_error()` each time it runs `wp_enqueue_media()` again, and keeps firing `uamswp_media_views_fix_media_repaired`. No filter controls the notice.
+
+**Why.** The repair runs once per request, so the notice is already once per request. `wp_trigger_error()` shows it only when `WP_DEBUG` is on, so production sites print nothing, and on a debug site it is the trace of the repair. The stylesheet repair in `MediaViewsStyle` already reports the same way. The plugin is temporary, and a filter adds API that would have to be retired with it.
+
+**Rejected.** A filter such as `uamswp_media_views_fix_repair_notice` that lets a debug site silence the notice, because it adds public API to a plugin meant to be removed. Raising the notice once per request through other means, because the repair already runs once.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/9
