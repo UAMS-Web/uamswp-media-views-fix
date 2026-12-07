@@ -6,7 +6,12 @@ The [README](https://github.com/UAMS-Web/uamswp-media-views-fix#readme) covers t
 
 ## Guides
 
+- [Adding a runtime folder](Adding-a-runtime-folder.md): put a new folder the plugin runs into the download keep-list.
 - [Cutting a release](Cutting-a-release.md): raise the version, publish a release, and get the upload ZIP.
+
+## Troubleshooting
+
+- [Troubleshooting](Troubleshooting.md): the messages the tests, the download check and the plugin print, with their causes and fixes.
 
 ## Reference
 
