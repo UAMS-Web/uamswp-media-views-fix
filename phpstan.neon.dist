@@ -11,7 +11,7 @@ parameters:
         min: 80200
         max: 80400
 
-    level: 9
+    level: 10
 
     paths:
         - includes
@@ -43,6 +43,16 @@ parameters:
             message: '#^Undefined variable: \$this$#'
             path: tests/Pest.php
             reportUnmatched: false
+        # The same binding, read one level stricter: the `afterEach()` hook in tests/Pest.php
+        # calls `$this->addToAssertionCount()`, and `$this` there is the running test case,
+        # bound by Pest. `UsesCall::afterEach()` declares no type for the closure's `$this`,
+        # so level 10 reads it as mixed. `test()` is no way around it: it answers a
+        # `TestCall`, which has no such method. Pest's own `$this`, not this repository's code.
+        -
+            identifier: method.nonObject
+            message: '#^Cannot call method addToAssertionCount\(\) on mixed\.$#'
+            path: tests/Pest.php
+            count: 1
         # Pest routes its public API through classes it tags @internal; calling
         # them from a test is Pest's intended use.
         -
