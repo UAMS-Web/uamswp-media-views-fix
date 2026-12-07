@@ -12,6 +12,7 @@
  * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       uamswp-media-views-fix
+ * Domain Path:       /languages
  * Update URI:        false
  * Network:           true
  *
@@ -61,6 +62,9 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
 
 // Define the version constant. The header's Version is the only place the release number is written.
 define('UAMSWP_MEDIA_VIEWS_FIX_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
+
+// Define the main file's path, which the translation loader turns into the plugin's folder name
+define('UAMSWP_MEDIA_VIEWS_FIX_FILE', __FILE__);
 
 // Require the autoloader, which loads the plugin's classes without depending on Composer's `vendor/` directory
 require_once __DIR__.'/includes/autoload.php';

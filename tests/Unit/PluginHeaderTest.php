@@ -80,3 +80,8 @@ it('finds the header version within the first 8 KB, as core reads it', function 
     expect(strpos($source, 'Version:'))->toBeLessThan(8192)
         ->and(plugin_header_test_field($source, 'Version'))->not->toBeNull();
 });
+
+it('declares the languages folder as its Domain Path', function (): void {
+    expect(plugin_header_test_field(plugin_header_test_main_file()['source'], 'Domain Path'))->toBe('/languages')
+        ->and(is_dir(dirname(__DIR__, 2).'/languages'))->toBeTrue();
+});
