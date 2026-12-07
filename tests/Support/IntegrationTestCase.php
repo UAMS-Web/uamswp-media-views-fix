@@ -31,6 +31,17 @@ abstract class IntegrationTestCase extends WP_UnitTestCase
     {
         return parent::factory();
     }
-}
 
-// cspell:ignore autoloaded
+    /**
+     * Forget that an action fired, as if it never had, by removing its count from `$wp_actions`.
+     */
+    protected static function forgetAction(string $action): void
+    {
+        $actions = $GLOBALS['wp_actions'] ?? null;
+
+        if (is_array($actions)) {
+            unset($actions[$action]);
+            $GLOBALS['wp_actions'] = $actions;
+        }
+    }
+}
