@@ -87,7 +87,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->enqueueMediaInsideTheIframeCollection();
         wp_enqueue_media();
 
-        $this->assertTrue(MediaEnqueueRepair::repair());
+        $this->assertTrue(MediaEnqueueRepair::repair_if_needed());
 
         $this->assertTrue(wp_script_is(MediaEnqueueRepair::PROBE_SCRIPT, 'enqueued'));
         $this->assertTrue(wp_script_is('media-audiovideo', 'enqueued'));
@@ -100,21 +100,26 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
 
     public function test_passes_the_current_post(): void
     {
-        $postId = self::factory()->post->create();
-        $GLOBALS['post'] = get_post($postId);
+        $post = self::factory()->post->create_and_get();
+
+        if (! $post instanceof \WP_Post) {
+            $this->fail('The post factory returned an error.');
+        }
+
+        $GLOBALS['post'] = $post;
 
         $this->enqueueMediaInsideTheIframeCollection();
 
-        $this->assertTrue(MediaEnqueueRepair::repair());
-        $this->assertSame([['post' => $postId]], $this->repaired);
+        $this->assertTrue(MediaEnqueueRepair::repair_if_needed());
+        $this->assertSame([['post' => $post->ID]], $this->repaired);
     }
 
     public function test_runs_once(): void
     {
         $this->enqueueMediaInsideTheIframeCollection();
 
-        $this->assertTrue(MediaEnqueueRepair::repair());
-        $this->assertFalse(MediaEnqueueRepair::repair());
+        $this->assertTrue(MediaEnqueueRepair::repair_if_needed());
+        $this->assertFalse(MediaEnqueueRepair::repair_if_needed());
         $this->assertCount(1, $this->repaired);
     }
 
@@ -122,7 +127,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
     {
         wp_enqueue_media();
 
-        $this->assertFalse(MediaEnqueueRepair::repair());
+        $this->assertFalse(MediaEnqueueRepair::repair_if_needed());
         $this->assertSame(1, did_action(MediaEnqueueRepair::ACTION));
         $this->assertSame([], $this->repaired);
         $this->assertSame([], $this->notices);
@@ -130,7 +135,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
 
     public function test_leaves_a_page_without_the_media_modal_alone(): void
     {
-        $this->assertFalse(MediaEnqueueRepair::repair());
+        $this->assertFalse(MediaEnqueueRepair::repair_if_needed());
         $this->assertFalse(wp_script_is(MediaEnqueueRepair::PROBE_SCRIPT, 'enqueued'));
         $this->assertSame(0, did_action(MediaEnqueueRepair::ACTION));
     }

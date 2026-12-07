@@ -40,11 +40,19 @@ final class MediaEnqueueRepair
     public const REPAIRED_ACTION = 'uamswp_media_views_fix_media_repaired';
 
     /**
-     * Run wp_enqueue_media() again when it fired but nothing it enqueues is on this page (admin_enqueue_scripts).
+     * The admin_enqueue_scripts callback: an action callback returns nothing, so it wraps repair_if_needed().
+     */
+    public static function repair(): void
+    {
+        self::repair_if_needed();
+    }
+
+    /**
+     * Run wp_enqueue_media() again when it fired but nothing it enqueues is on this page.
      *
      * @return bool True when it ran wp_enqueue_media() again, false when it left the page alone.
      */
-    public static function repair(): bool
+    public static function repair_if_needed(): bool
     {
         if (! self::needs_repair()) {
             return false;

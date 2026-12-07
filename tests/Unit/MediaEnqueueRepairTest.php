@@ -18,7 +18,7 @@ use UAMSWeb\MediaViewsFix\MediaEnqueueRepair;
 /**
  * Set the wp_enqueue_media count, and answer wp_script_is() for media-editor from the given statuses.
  *
- * @param  list<string>  $statuses  The statuses media-editor has: 'registered', 'enqueued', 'done'.
+ * @param  array<mixed>  $statuses  The statuses media-editor has: 'registered', 'enqueued', 'done'.
  */
 function media_repair_test_state(int $fired, array $statuses): void
 {
@@ -35,7 +35,7 @@ afterEach(function (): void {
 });
 
 describe('needs_repair()', function (): void {
-    it('answers for each state of the action and the probe script', /** @param  list<string>  $statuses */ function (int $fired, array $statuses, bool $expected): void {
+    it('answers for each state of the action and the probe script', function (int $fired, array $statuses, bool $expected): void {
         media_repair_test_state($fired, $statuses);
 
         expect(MediaEnqueueRepair::needs_repair())->toBe($expected);
@@ -48,10 +48,10 @@ describe('needs_repair()', function (): void {
     ]);
 });
 
-describe('repair()', function (): void {
+describe('repair_if_needed()', function (): void {
     it('takes back one count and runs wp_enqueue_media() again', function (): void {
         media_repair_test_state(1, ['registered']);
-        Functions\when('get_post')->justReturn(null);
+        Functions\when('get_post')->justReturn();
         Functions\when('esc_html')->returnArg();
 
         $countAtCall = null;
@@ -69,9 +69,9 @@ describe('repair()', function (): void {
             }
         );
 
-        expect(MediaEnqueueRepair::repair())->toBeTrue()
+        expect(MediaEnqueueRepair::repair_if_needed())->toBeTrue()
             ->and($countAtCall)->toBe(0)
-            ->and($notices)->toBe([[MediaEnqueueRepair::class.'::repair', E_USER_NOTICE]]);
+            ->and($notices)->toBe([[MediaEnqueueRepair::class.'::repair_if_needed', E_USER_NOTICE]]);
     });
 
     it('leaves the page alone when the media scripts are already enqueued', function (): void {
@@ -79,7 +79,7 @@ describe('repair()', function (): void {
         Functions\expect('wp_enqueue_media')->never();
         Functions\expect('wp_trigger_error')->never();
 
-        expect(MediaEnqueueRepair::repair())->toBeFalse()
+        expect(MediaEnqueueRepair::repair_if_needed())->toBeFalse()
             ->and($GLOBALS['wp_actions'][MediaEnqueueRepair::ACTION])->toBe(1);
     });
 
@@ -87,6 +87,6 @@ describe('repair()', function (): void {
         media_repair_test_state(0, ['registered']);
         Functions\expect('wp_enqueue_media')->never();
 
-        expect(MediaEnqueueRepair::repair())->toBeFalse();
+        expect(MediaEnqueueRepair::repair_if_needed())->toBeFalse();
     });
 });
