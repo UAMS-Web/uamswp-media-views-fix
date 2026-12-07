@@ -30,6 +30,17 @@ function media_repair_test_state(int $fired, array $statuses): void
     );
 }
 
+/**
+ * How many times the wp_enqueue_media action counts as fired, read from the `$wp_actions` global.
+ */
+function media_repair_test_fired(): int
+{
+    $actions = $GLOBALS['wp_actions'] ?? null;
+    $count = is_array($actions) ? ($actions[MediaEnqueueRepair::ACTION] ?? null) : null;
+
+    return is_int($count) ? $count : -1;
+}
+
 afterEach(function (): void {
     unset($GLOBALS['wp_actions']);
 });
@@ -80,7 +91,7 @@ describe('repair_if_needed()', function (): void {
         $countAtCall = null;
         Functions\expect('wp_enqueue_media')->once()->with([])->andReturnUsing(
             static function () use (&$countAtCall): void {
-                $countAtCall = $GLOBALS['wp_actions'][MediaEnqueueRepair::ACTION];
+                $countAtCall = media_repair_test_fired();
             }
         );
         Actions\expectDone(MediaEnqueueRepair::REPAIRED_ACTION)->once()->with([]);
@@ -120,7 +131,7 @@ describe('repair_if_needed()', function (): void {
         Functions\expect('wp_trigger_error')->never();
 
         expect(MediaEnqueueRepair::repair_if_needed())->toBeFalse()
-            ->and($GLOBALS['wp_actions'][MediaEnqueueRepair::ACTION])->toBe(1);
+            ->and(media_repair_test_fired())->toBe(1);
     });
 
     it('leaves the page alone when wp_enqueue_media never fired', function (): void {

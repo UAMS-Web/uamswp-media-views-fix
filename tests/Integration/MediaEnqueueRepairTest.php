@@ -34,7 +34,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $GLOBALS['wp_scripts'] = null;
         wp_styles();
         wp_scripts();
-        unset($GLOBALS['wp_actions'][MediaEnqueueRepair::ACTION]);
+        self::forgetAction(MediaEnqueueRepair::ACTION);
 
         $this->repaired = [];
         $this->notices = [];
@@ -57,7 +57,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
     {
         $GLOBALS['wp_styles'] = null;
         $GLOBALS['wp_scripts'] = null;
-        unset($GLOBALS['wp_actions'][MediaEnqueueRepair::ACTION]);
+        self::forgetAction(MediaEnqueueRepair::ACTION);
         $GLOBALS['post'] = null;
         set_current_screen('front');
 

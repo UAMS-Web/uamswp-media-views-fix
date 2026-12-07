@@ -59,7 +59,7 @@ final class MediaEnqueueRepair
         }
 
         // Take back the count of the run that went to the discarded registries, so the call below is not skipped.
-        $GLOBALS['wp_actions'][self::ACTION] = self::fired() - 1;
+        $GLOBALS['wp_actions'] = [self::ACTION => self::fired() - 1] + self::actions();
 
         // Pass the post core's own call would have passed, so the modal attaches uploads to it.
         $post = get_post();
@@ -101,16 +101,23 @@ final class MediaEnqueueRepair
      */
     private static function fired(): int
     {
+        $count = self::actions()[self::ACTION] ?? null;
+
+        // WordPress only ever stores an integer here. Every caller reads a count below 1 the same way,
+        // so a lower value for an absent count behaves identically.
+        // @pest-mutate-ignore: DecrementInteger
+        return is_int($count) ? $count : 0;
+    }
+
+    /**
+     * The `$wp_actions` global, which WordPress declares as a list of counts, as an array.
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function actions(): array
+    {
         $actions = $GLOBALS['wp_actions'] ?? null;
 
-        if (! is_array($actions) || ! isset($actions[self::ACTION])) {
-            // Every caller reads a count below 1 the same way, so a lower value here behaves identically.
-            // @pest-mutate-ignore: DecrementInteger
-            return 0;
-        }
-
-        // WordPress only ever stores an integer here; the cast narrows mixed for static analysis.
-        // @pest-mutate-ignore: RemoveIntegerCast
-        return (int) $actions[self::ACTION];
+        return is_array($actions) ? $actions : [];
     }
 }
