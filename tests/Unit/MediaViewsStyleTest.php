@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
+use Mockery\MockInterface;
 use UAMSWeb\MediaViewsFix\MediaViewsStyle;
 use UAMSWeb\MediaViewsFix\Tests\Support\RecordingStyles;
 
@@ -33,7 +34,7 @@ function media_views_test_styles(string ...$handles): RecordingStyles
  */
 function media_views_test_screen(bool $blockEditor): WP_Screen
 {
-    /** @var WP_Screen&Mockery\MockInterface $screen */
+    /** @var WP_Screen&MockInterface $screen */
     $screen = Mockery::mock(WP_Screen::class);
     $screen->allows('is_block_editor')->andReturn($blockEditor);
 
