@@ -16,3 +16,5 @@
 /LICENSE -export-ignore
 /includes -export-ignore
 /includes/** -export-ignore
+/languages -export-ignore
+/languages/** -export-ignore
