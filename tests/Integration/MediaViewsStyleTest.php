@@ -29,9 +29,11 @@ final class MediaViewsStyleTest extends IntegrationTestCase
     {
         parent::set_up();
 
-        // A fresh registry with core's default styles, so no test sees another's queue or done list.
+        // Fresh registries with core's defaults, so no test sees another's queue or done list.
         $GLOBALS['wp_styles'] = null;
+        $GLOBALS['wp_scripts'] = null;
         wp_styles();
+        wp_scripts();
 
         $this->reregistered = [];
         $this->notices = [];
@@ -40,9 +42,10 @@ final class MediaViewsStyleTest extends IntegrationTestCase
             $this->reregistered[] = [$reason, $deps];
         }, 10, 2);
 
-        // Record the notice instead of raising it, which PHPUnit would turn into an error.
+        // Record the notice instead of raising it, which PHPUnit would turn into an error. Core fires
+        // wp_trigger_error_always_run before it reads WP_DEBUG or this filter, so the record holds either way.
         add_filter('wp_trigger_error_trigger_error', '__return_false');
-        add_action('wp_trigger_error_run', function (string $function, string $message): void {
+        add_action('wp_trigger_error_always_run', function (string $function, string $message): void {
             $this->notices[] = $message;
         }, 10, 2);
     }
@@ -50,6 +53,7 @@ final class MediaViewsStyleTest extends IntegrationTestCase
     public function tear_down(): void
     {
         $GLOBALS['wp_styles'] = null;
+        $GLOBALS['wp_scripts'] = null;
         set_current_screen('front');
 
         parent::tear_down();
@@ -93,7 +97,7 @@ final class MediaViewsStyleTest extends IntegrationTestCase
     public function test_the_filter_adds_another_screen(): void
     {
         set_current_screen('dashboard');
-        add_filter(MediaViewsStyle::LOAD_FILTER, static fn (bool $load, ?\WP_Screen $screen): bool => $load || ($screen !== null && $screen->id === 'dashboard'), 10, 2);
+        add_filter(MediaViewsStyle::LOAD_FILTER, static fn (bool $load, ?\WP_Screen $screen): bool => $load || ($screen instanceof \WP_Screen && $screen->id === 'dashboard'), 10, 2);
 
         MediaViewsStyle::enqueue();
 
@@ -116,6 +120,9 @@ final class MediaViewsStyleTest extends IntegrationTestCase
 
     public function test_a_missing_dependency_drops_the_stylesheet_until_it_is_registered_again(): void
     {
+        // Since WordPress 6.9.1 core reports the unregistered dependency when it drops the handle.
+        $this->setExpectedIncorrectUsage('WP_Styles::add');
+
         wp_deregister_style(MediaViewsStyle::HANDLE);
         wp_register_style(MediaViewsStyle::HANDLE, '/wp-includes/css/media-views.css', ['buttons', 'uamswp-not-a-handle']);
         wp_enqueue_style(MediaViewsStyle::HANDLE);
@@ -128,6 +135,7 @@ final class MediaViewsStyleTest extends IntegrationTestCase
 
         $this->assertStringContainsString('media-views-css', $this->printQueue());
         $this->assertSame([['registered with missing dependencies: uamswp-not-a-handle', MediaViewsStyle::CORE_DEPS]], $this->reregistered);
+        $this->assertCount(1, $this->notices);
     }
 
     public function test_prints_the_stylesheet_in_the_footer_when_it_was_enqueued_late(): void

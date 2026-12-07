@@ -12,13 +12,14 @@ use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use UAMSWeb\MediaViewsFix\MediaViewsStyle;
+use UAMSWeb\MediaViewsFix\Tests\Support\RecordingStyles;
 
 /**
- * A stand-in style registry with the given handles registered, each with no dependencies.
+ * A recording style registry with the given handles registered, each with no dependencies.
  */
-function media_views_test_styles(string ...$handles): WP_Styles
+function media_views_test_styles(string ...$handles): RecordingStyles
 {
-    $styles = new WP_Styles;
+    $styles = new RecordingStyles;
 
     foreach ($handles as $handle) {
         $styles->add($handle, '/'.$handle.'.css');
@@ -27,19 +28,39 @@ function media_views_test_styles(string ...$handles): WP_Styles
     return $styles;
 }
 
+/**
+ * A screen whose is_block_editor() answers as given, set the way core sets it.
+ *
+ * WP_Screen is final and its constructor private, so it is neither mocked nor constructed.
+ */
+function media_views_test_screen(bool $blockEditor): WP_Screen
+{
+    $screen = (new ReflectionClass(WP_Screen::class))->newInstanceWithoutConstructor();
+    $screen->is_block_editor($blockEditor);
+
+    return $screen;
+}
+
 beforeEach(function (): void {
     Functions\when('wp_scripts_get_suffix')->justReturn('.min');
     Functions\when('esc_html')->returnArg();
-    Functions\when('wp_trigger_error')->justReturn(null);
 });
+
+/**
+ * Accept the notice a re-registration raises, for tests about something else.
+ */
+function media_views_test_ignore_notices(): void
+{
+    Functions\when('wp_trigger_error')->justReturn();
+}
 
 describe('should_load()', function (): void {
     it('loads on a block editor screen', function (): void {
-        expect(MediaViewsStyle::should_load(new WP_Screen(true)))->toBeTrue();
+        expect(MediaViewsStyle::should_load(media_views_test_screen(true)))->toBeTrue();
     });
 
     it('does not load on a screen that is not a block editor', function (): void {
-        expect(MediaViewsStyle::should_load(new WP_Screen(false)))->toBeFalse();
+        expect(MediaViewsStyle::should_load(media_views_test_screen(false)))->toBeFalse();
     });
 
     it('does not load when there is no screen', function (): void {
@@ -47,7 +68,7 @@ describe('should_load()', function (): void {
     });
 
     it('passes the default and the screen to the filter and returns its answer as a boolean', function (): void {
-        $screen = new WP_Screen(false);
+        $screen = media_views_test_screen(false);
 
         Filters\expectApplied('uamswp_media_views_fix_load')->once()->with(false, $screen)->andReturn(1);
 
@@ -55,7 +76,7 @@ describe('should_load()', function (): void {
     });
 
     it('lets the filter turn a block editor screen off', function (): void {
-        $screen = new WP_Screen(true);
+        $screen = media_views_test_screen(true);
 
         Filters\expectApplied('uamswp_media_views_fix_load')->once()->with(true, $screen)->andReturn(false);
 
@@ -69,11 +90,15 @@ describe('ensure_registered()', function (): void {
         $styles->add('media-views', '/original.css', ['buttons', 'dashicons']);
         $original = $styles->registered['media-views'];
 
+        $notices = [];
+        Functions\when('wp_trigger_error')->alias(static function () use (&$notices): void {
+            $notices[] = func_get_args();
+        });
         Actions\expectDone('uamswp_media_views_fix_reregistered')->never();
-        Functions\expect('wp_trigger_error')->never();
 
         expect(MediaViewsStyle::ensure_registered($styles))->toBeFalse()
-            ->and($styles->registered['media-views'])->toBe($original);
+            ->and($styles->registered['media-views'])->toBe($original)
+            ->and($notices)->toBe([]);
     });
 
     it('registers the handle when it is missing, with core source, dependencies and data', function (): void {
@@ -82,15 +107,17 @@ describe('ensure_registered()', function (): void {
         Actions\expectDone('uamswp_media_views_fix_reregistered')
             ->once()
             ->with('not registered', ['buttons', 'dashicons', 'wp-mediaelement']);
-        Functions\expect('wp_trigger_error')
-            ->once()
-            ->with(
+        $notices = [];
+        Functions\when('wp_trigger_error')->alias(static function (string $function, string $message, int $level) use (&$notices): void {
+            $notices[] = [$function, $message, $level];
+        });
+
+        expect(MediaViewsStyle::ensure_registered($styles))->toBeTrue()
+            ->and($notices)->toBe([[
                 MediaViewsStyle::class.'::ensure_registered',
                 'The media-views style was not registered; registered again with: buttons, dashicons, wp-mediaelement.',
-                E_USER_NOTICE
-            );
-
-        expect(MediaViewsStyle::ensure_registered($styles))->toBeTrue();
+                E_USER_NOTICE,
+            ]]);
 
         $registered = $styles->registered['media-views'];
 
@@ -101,6 +128,7 @@ describe('ensure_registered()', function (): void {
     });
 
     it('uses the plain file when scripts are not minified', function (): void {
+        media_views_test_ignore_notices();
         Functions\when('wp_scripts_get_suffix')->justReturn('');
         $styles = media_views_test_styles('buttons', 'dashicons', 'wp-mediaelement');
 
@@ -117,20 +145,23 @@ describe('ensure_registered()', function (): void {
         Actions\expectDone('uamswp_media_views_fix_reregistered')
             ->once()
             ->with('registered with missing dependencies: dashicons, not-a-handle', ['buttons', 'wp-mediaelement']);
-        Functions\expect('wp_trigger_error')
-            ->once()
-            ->with(
-                MediaViewsStyle::class.'::ensure_registered',
-                'The media-views style was registered with missing dependencies: dashicons, not-a-handle; registered again with: buttons, wp-mediaelement.',
-                E_USER_NOTICE
-            );
+        $notices = [];
+        Functions\when('wp_trigger_error')->alias(static function (string $function, string $message, int $level) use (&$notices): void {
+            $notices[] = [$function, $message, $level];
+        });
 
         expect(MediaViewsStyle::ensure_registered($styles))->toBeTrue()
+            ->and($notices)->toBe([[
+                MediaViewsStyle::class.'::ensure_registered',
+                'The media-views style was registered with missing dependencies: dashicons, not-a-handle; registered again with: buttons, wp-mediaelement.',
+                E_USER_NOTICE,
+            ]])
             ->and($styles->registered['media-views']->src)->toBe('/wp-includes/css/media-views.min.css')
             ->and($styles->registered['media-views']->deps)->toBe(['buttons', 'wp-mediaelement']);
     });
 
     it('registers with no dependencies when none of the core ones exist', function (): void {
+        media_views_test_ignore_notices();
         $styles = media_views_test_styles();
 
         Actions\expectDone('uamswp_media_views_fix_reregistered')->once()->with('not registered', []);
@@ -142,10 +173,14 @@ describe('ensure_registered()', function (): void {
 });
 
 describe('enqueue()', function (): void {
+    beforeEach(function (): void {
+        media_views_test_ignore_notices();
+    });
+
     it('registers and enqueues the style on a screen that needs it', function (): void {
         $styles = media_views_test_styles('buttons', 'dashicons', 'wp-mediaelement');
 
-        Functions\when('get_current_screen')->justReturn(new WP_Screen(true));
+        Functions\when('get_current_screen')->justReturn(media_views_test_screen(true));
         Functions\when('wp_styles')->justReturn($styles);
         Functions\expect('wp_enqueue_style')->once()->with('media-views');
 
@@ -155,7 +190,7 @@ describe('enqueue()', function (): void {
     });
 
     it('does nothing on a screen that does not need it', function (): void {
-        Functions\when('get_current_screen')->justReturn(new WP_Screen(false));
+        Functions\when('get_current_screen')->justReturn(media_views_test_screen(false));
         Functions\expect('wp_styles')->never();
         Functions\expect('wp_enqueue_style')->never();
 
@@ -165,6 +200,7 @@ describe('enqueue()', function (): void {
 
 describe('print_late()', function (): void {
     beforeEach(function (): void {
+        media_views_test_ignore_notices();
         Functions\when('wp_script_is')->justReturn(false);
     });
 
