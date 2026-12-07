@@ -51,3 +51,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** `error_log()` behind a `WP_DEBUG` check, which the Unit suite cannot reach both sides of in one process. No report at all.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/1
+
+## 2026-12-07 Repairing the media enqueue by running it again (#7)
+
+**Decision.** At `admin_enqueue_scripts` priority 0, when `wp_enqueue_media` has fired but `media-editor` is registered and neither enqueued nor done, the plugin lowers the action's count in `$wp_actions` by one and calls `wp_enqueue_media()` again, with the current post. It fires `uamswp_media_views_fix_media_repaired` and raises an `E_USER_NOTICE`, as the stylesheet repair does.
+
+**Why.** The state check needs no knowledge of how the first run went missing, so it also covers any other code that calls `wp_enqueue_media()` against swapped registries. Priority 0 runs ahead of default-priority callbacks that expect the media scripts. Callbacks on `wp_enqueue_media` run a second time, which is correct, because their first run also went to the discarded registries. The localized `_wpMediaViewsL10n` data is attached twice, because the registered `_WP_Dependency` objects are shared with the throwaway registries; the second copy declares the same values.
+
+**Rejected.** Bracketing `enqueue_block_assets` and restoring the count when the action fired inside it, which lets core's own call run in its place but depends on telling the iframe's call of that action from the page's. Patching ACF to skip `acf_enqueue_uploader()` while rendering a block, which is a vendor patch and leaves other callers exposed. Enqueuing the missing handles by name, which skips the localization, templates and callbacks `wp_enqueue_media()` sets up.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/7

@@ -6,9 +6,9 @@ Everything above the generated section below belongs to this repository and is e
 
 ## About this repository
 
-A temporary WordPress plugin that loads the classic media modal stylesheet (`media-views`) on block editor screens, because on WordPress 7.1.5 it does not reach that screen and ACF media fields still open the classic `wp.media` modal. `README.md` has the problem and the fix; `docs/DECISIONS.md` has the settled choices.
+A temporary WordPress plugin for WordPress 7.1.5 block editor screens where an ACF field calls `wp_enqueue_media()` while core collects the editor iframe's assets in throwaway registries, so the page's own call does nothing. It runs `wp_enqueue_media()` again, and loads the classic media modal stylesheet (`media-views`). `README.md` has the problem and the fix; `docs/DECISIONS.md` has the settled choices.
 
-- The code is `includes/Plugin.php` (hook registration) and `includes/MediaViewsStyle.php` (enqueue, registration repair, footer fallback). The main file only guards the PHP floor, reads the version and boots.
+- The code is `includes/Plugin.php` (hook registration), `includes/MediaEnqueueRepair.php` (runs `wp_enqueue_media()` again) and `includes/MediaViewsStyle.php` (stylesheet enqueue, registration repair, footer fallback). The main file only guards the PHP floor, reads the version and boots.
 - The Unit suite (Pest, Brain Monkey) never loads WordPress. `tests/Support/wp-stand-ins.php` holds stand-ins for `WP_Styles`, `_WP_Dependency` and `WP_Screen` that keep a real registry, queue and done list, so tests read outcomes.
 - The Integration suite (PHPUnit 9.6, `tests/Integration/`, its own `composer.json`) runs on WordPress 7.1.5 and drops its test database's tables on every run. Keep `WP_VERSION` in `ci.yml` and the `wp-phpunit` pin in step.
 - Everything the plugin runs is in the keep-list in `.gitattributes`; a new runtime folder needs its `-export-ignore` line, and `composer check:archive` must pass.

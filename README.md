@@ -22,17 +22,20 @@ After the update to WordPress 7.1.5, the classic media modal opens unstyled when
 
 Any page with an ACF block that holds a media field gets an unstyled modal. Older pages are affected because that is where those blocks are, not because of their age. Turning off `CONCATENATE_SCRIPTS` does not change it, so the cause is not a failed `load-styles.php` request.
 
-### What is known about the cause
+### The cause
 
-WordPress 7.1.5 still asks for the stylesheet: `wp-admin/edit-form-blocks.php` calls `wp_enqueue_media()`, which enqueues the `media-views` style, registered in `wp_default_styles()` with the dependencies `buttons`, `dashicons` and `wp-mediaelement`. So the style is dropped somewhere between that enqueue and the admin head printing it. WordPress drops an enqueued handle without a message when one of its dependencies is not registered, which is one way that happens; something dequeuing the handle is another. The notice described under [What the plugin does](#what-the-plugin-does) tells the two apart on a real site, and the answer belongs in the core report.
+`wp-admin/edit-form-blocks.php` calls `wp_enqueue_media()` for the page, but on these pages the call returns before it enqueues anything. Earlier on the same request, `_wp_get_iframed_editor_assets()` (`wp-includes/block-editor.php`) swaps the global script and style registries for new instances, fires `enqueue_block_assets` to collect the editor iframe's assets, and then restores the originals. An ACF Blocks V3 block renders its fields during that action, and an ACF Link field calls `wp_enqueue_media()` there. Its enqueues land in the instances that are thrown away, but the `wp_enqueue_media` action still counts as fired, so core's own call stops at its `did_action()` check.
+
+The page then has none of the media library's scripts and styles: `media-editor`, `media-audiovideo`, `mce-view` and `image-edit` are not enqueued, nor the `media-views` and `imgareaselect` styles. The missing stylesheet is the visible symptom. A missing `media-audiovideo` breaks code that opens the modal from a meta box, for example with `Cannot read properties of undefined (reading 'removeAllPlayers')` from `media-views.min.js`. A trace on a real page, with the registry each call reached, is in [#7](https://github.com/UAMS-Web/uamswp-media-views-fix/issues/7).
 
 ## What the plugin does
 
-1. **Enqueues the stylesheet early.** On `admin_enqueue_scripts`, at priority 1, on every block editor screen, so it prints in the admin `<head>`.
-2. **Repairs the registration.** If the `media-views` handle is not registered, or is registered with a dependency that is not, it registers the handle again with core's dependencies (`buttons`, `dashicons`, `wp-mediaelement`), keeping only those that exist. WordPress drops a handle with an unregistered dependency without a message, so a broken registration would print nothing even when enqueued.
-3. **Falls back to the footer.** On `admin_print_footer_scripts`, at priority 1, it prints the stylesheet when the style or the `media-views` script was enqueued after the head printed and the stylesheet has not printed yet.
+1. **Runs `wp_enqueue_media()` again.** On `admin_enqueue_scripts`, at priority 0, if the `wp_enqueue_media` action has fired but `media-editor` is registered and neither enqueued nor printed, it lowers the action's count by one and calls `wp_enqueue_media()` again, with the current post when there is one. Callbacks on `wp_enqueue_media` run again too, which is what they need: their first run went to the discarded registries as well. It then fires `uamswp_media_views_fix_media_repaired` with the arguments it used, and raises a notice through `wp_trigger_error()`.
+2. **Enqueues the stylesheet early.** On `admin_enqueue_scripts`, at priority 1, on every block editor screen, so it prints in the admin `<head>`.
+3. **Repairs the registration.** If the `media-views` handle is not registered, or is registered with a dependency that is not, it registers the handle again with core's dependencies (`buttons`, `dashicons`, `wp-mediaelement`), keeping only those that exist. WordPress drops a handle with an unregistered dependency without a message, so a broken registration would print nothing even when enqueued.
+4. **Falls back to the footer.** On `admin_print_footer_scripts`, at priority 1, it prints the stylesheet when the style or the `media-views` script was enqueued after the head printed and the stylesheet has not printed yet.
 
-When it has to register the handle again, it fires the `uamswp_media_views_fix_reregistered` action with the reason and the dependencies it used, and raises a notice through `wp_trigger_error()`, which WordPress shows only when `WP_DEBUG` is on:
+The stylesheet steps cover any other way the style goes missing. When it has to register the handle again, it fires the `uamswp_media_views_fix_reregistered` action with the reason and the dependencies it used, and raises a notice through `wp_trigger_error()`, which WordPress shows only when `WP_DEBUG` is on:
 
 ```
 The media-views style was not registered; registered again with: buttons, dashicons, wp-mediaelement.
@@ -50,7 +53,8 @@ Remove any earlier single-file copy from `wp-content/mu-plugins/` first, so the 
 
 1. Open a page that has an ACF block with an image field.
 2. In the browser console, `document.getElementById('media-views-css')` returns a `<link>` element, not `null`.
-3. Open the ACF image field: the media modal opens as an overlay with the usual library layout.
+3. In the same console, `typeof wp.media.mixin` returns `"object"`, which shows `media-editor` loaded.
+4. Open the ACF image field, and a meta box image field: the media modal opens as an overlay with the usual library layout, with no console error.
 
 ## Other screens
 
@@ -64,7 +68,7 @@ add_filter('uamswp_media_views_fix_load', function (bool $load, ?WP_Screen $scre
 
 ## Upstream status
 
-- **WordPress core:** not yet reported on Trac. Core ticket [#65794](https://core.trac.wordpress.org/ticket/65794) fixed a similar defect in 7.1 for the new modal's `wp-media-utils` style handle; this plugin covers the classic modal's `media-views` handle.
+- **WordPress core:** not yet reported on Trac. The report is that `wp_enqueue_media()` counts as fired when its only run went to the registries `_wp_get_iframed_editor_assets()` discards. Core ticket [#65794](https://core.trac.wordpress.org/ticket/65794) fixed a similar defect in 7.1 for the new modal's `wp-media-utils` style handle; this plugin covers the classic modal's `media-views` handle.
 - **Fixed in:** not yet. To check a new WordPress release, deactivate the plugin on a test site and run the steps under [Verify](#verify).
 
 ## Develop
