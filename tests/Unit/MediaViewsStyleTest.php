@@ -33,9 +33,9 @@ function media_views_test_styles(string ...$handles): RecordingStyles
  */
 function media_views_test_screen(bool $blockEditor): WP_Screen
 {
+    /** @var WP_Screen&Mockery\MockInterface $screen */
     $screen = Mockery::mock(WP_Screen::class);
     $screen->allows('is_block_editor')->andReturn($blockEditor);
-    assert($screen instanceof WP_Screen);
 
     return $screen;
 }
