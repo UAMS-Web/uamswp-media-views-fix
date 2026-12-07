@@ -1,114 +1,99 @@
 # UAMSWP Media Views CSS Fix
 
-A must-use plugin that restores the classic media modal stylesheet
-(`/wp-includes/css/media-views.min.css`) in the block editor on WordPress 7.1.x.
+Loads the classic media modal stylesheet, `/wp-includes/css/media-views.min.css`, on block editor screens, so the `wp.media` modal that ACF image, gallery and file fields open is styled on WordPress 7.1.
 
-**Temporary.** Remove once WordPress core ships a fix.
+This plugin is temporary. Remove it once a WordPress release, or a fix to whatever drops the stylesheet, puts it back on the block editor screen (see [Upstream status](#upstream-status)).
 
 ## The problem
 
-After updating to WordPress **7.1.5**, the classic `wp.media` modal opens
-unstyled (no overlay, no positioning, the library renders inline in the page)
-when it is launched from the block editor.
+After the update to WordPress 7.1.5, the classic media modal opens unstyled when it is launched from the block editor: no overlay, no positioning, and the library renders inline in the page.
 
-What we found on `publichealth.uams.edu`:
+| | Page with ACF media fields | New page with core blocks only |
+| --- | --- | --- |
+| `media-views-css` in the admin `<head>` | no | no |
+| `media-views-css` inside the editor iframe | no | no |
+| `media-views` script and `tmpl-media-*` templates | yes, in the footer | yes, in the footer |
+| `wp-media-utils-css` (the new 7.1 media modal) | yes | yes |
+| The modal is styled | no | yes |
 
-| | Old pages (e.g. post 10869) | Brand-new page, core blocks only |
-|---|---|---|
-| `media-views-css` in admin `<head>` | ❌ | ❌ |
-| `media-views-css` inside the editor iframe | ❌ | ❌ |
-| `media-views` JS + `tmpl-media-*` templates | ✅ (footer) | ✅ (footer) |
-| `wp-media-utils-css` (new 7.1 media modal) | ✅ | ✅ |
-| Modal looks right | ❌ | ✅ |
+- Core blocks (Image, Gallery and the rest) open the new modal from `@wordpress/media-utils`, which has its own stylesheet, so a page with only core blocks looks fine.
+- ACF image, gallery and file fields still open the classic `wp.media` modal. It needs `media-views.css`, which does not reach the page.
+- The media scripts and templates still print in the footer, so the modal opens, without its stylesheet.
 
-- Core blocks (Image, Gallery, etc.) in 7.1 use the new modal-based media UI from
-  `@wordpress/media-utils`, which has its own stylesheet (`wp-media-utils-css`).
-  That's why a new page with only core blocks looks fine.
-- **ACF fields** (image, gallery, file) still open the **classic `wp.media`
-  modal**. That needs `media-views.css`, which is no longer printed on the block
-  editor screen.
-- The media JS and templates are enqueued **late** (footer), most likely by ACF
-  calling `wp_enqueue_media()`, but the matching stylesheet never makes it onto
-  the page.
+Any page with an ACF block that holds a media field gets an unstyled modal. Older pages are affected because that is where those blocks are, not because of their age. Turning off `CONCATENATE_SCRIPTS` does not change it, so the cause is not a failed `load-styles.php` request.
 
-So any page that contains ACF blocks with media fields (`acf/image-side`,
-`acf/action-bar`, `acf/uams-news`, …) gets an unstyled modal. Older pages are
-affected because that's where those blocks live, not because of their age.
+### What is known about the cause
 
-`CONCATENATE_SCRIPTS` is already `false` on this network, so this is not a
-`load-styles.php` concatenation failure.
+WordPress 7.1.5 still asks for the stylesheet: `wp-admin/edit-form-blocks.php` calls `wp_enqueue_media()`, which enqueues the `media-views` style, registered in `wp_default_styles()` with the dependencies `buttons`, `dashicons` and `wp-mediaelement`. So the style is dropped somewhere between that enqueue and the admin head printing it. WordPress drops an enqueued handle without a message when one of its dependencies is not registered, which is one way that happens; something dequeuing the handle is another. The notice described under [What the plugin does](#what-the-plugin-does) tells the two apart on a real site, and the answer belongs in the core report.
 
 ## What the plugin does
 
-1. **Checks the registration.** If the `media-views` style handle is missing, or
-   registered with a dependency that isn't registered (`WP_Dependencies`
-   silently drops such handles), it re-registers it with core's dependencies
-   (`buttons`, `dashicons`, `wp-mediaelement`), keeping only those that exist.
-   RTL and `.min` suffix data are set the same way core does.
-2. **Enqueues it early** on `admin_enqueue_scripts` (priority 1) on every block
-   editor screen, so it prints in the admin `<head>`.
-3. **Footer safety net.** If something enqueues `media-views` after the head
-   has already printed and it still hasn't been output, it prints it in the
-   footer.
+1. **Enqueues the stylesheet early.** On `admin_enqueue_scripts`, at priority 1, on every block editor screen, so it prints in the admin `<head>`.
+2. **Repairs the registration.** If the `media-views` handle is not registered, or is registered with a dependency that is not, it registers the handle again with core's dependencies (`buttons`, `dashicons`, `wp-mediaelement`), keeping only those that exist. WordPress drops a handle with an unregistered dependency without a message, so a broken registration would print nothing even when enqueued.
+3. **Falls back to the footer.** On `admin_print_footer_scripts`, at priority 1, it prints the stylesheet when the style or the `media-views` script was enqueued after the head printed and the stylesheet has not printed yet.
 
-With `WP_DEBUG` on, it writes a line to the error log whenever it had to
-re-register the handle:
+When it has to register the handle again, it fires the `uamswp_media_views_fix_reregistered` action with the reason and the dependencies it used, and raises a notice through `wp_trigger_error()`, which WordPress shows only when `WP_DEBUG` is on:
 
 ```
-[uamswp-media-views-fix] media-views was not registered; re-registered with deps: buttons, dashicons, wp-mediaelement
+The media-views style was not registered; registered again with: buttons, dashicons, wp-mediaelement.
 ```
 
-No log line means the registration was fine and only the late enqueue was the
-problem. That distinction is useful for the core bug report.
+No notice means the registration was fine and only the late enqueue was the problem, which is the detail a core bug report needs.
 
 ## Install
 
-Copy `uamswp-media-views-fix.php` into `wp-content/mu-plugins/`. It runs on
-every site in the network; there's nothing to activate.
+Deploy the branch to `wp-content/plugins/uamswp-media-views-fix/` (WP Pusher), or upload the release ZIP, and **network activate** it. It stores nothing and has no settings.
 
-> Make sure the file starts with `<?php`. A partial copy without the opening
-> tag gets echoed as text on every request, which puts the editor into Quirks
-> Mode and breaks REST/AJAX responses (`invalid_json`, `Unexpected token 'a',
-> "add_action"... is not valid JSON`).
+Remove any earlier single-file copy from `wp-content/mu-plugins/` first, so the hooks are not registered twice.
 
 ## Verify
 
-1. Open a page that has an ACF block with an image field (e.g. post 10869 on
-   publichealth.uams.edu).
-2. In the browser console:
-   ```js
-   document.getElementById('media-views-css') // should return a <link>, not null
-   ```
-3. Open the ACF image field: the media modal should open as an overlay with the
-   normal library layout.
+1. Open a page that has an ACF block with an image field.
+2. In the browser console, `document.getElementById('media-views-css')` returns a `<link>` element, not `null`.
+3. Open the ACF image field: the media modal opens as an overlay with the usual library layout.
 
-## Loading on other screens
+## Other screens
 
-By default it only runs on block editor screens. If ACF media fields on other
-screens (options pages, term edit, etc.) show the same problem, add them with
-the filter:
+By default the plugin runs on block editor screens only. If ACF media fields on another screen (an options page, a term edit screen) show the same problem, add the screen with the `uamswp_media_views_fix_load` filter:
 
 ```php
-add_filter( 'uamswp_media_views_fix_load', function ( $load, $screen ) {
-	return $load || ( $screen && str_contains( $screen->id, 'acf-options' ) );
-}, 10, 2 );
+add_filter('uamswp_media_views_fix_load', function (bool $load, ?WP_Screen $screen): bool {
+    return $load || ($screen !== null && str_contains($screen->id, 'acf-options'));
+}, 10, 2);
 ```
 
-## Removing it
+## Upstream status
 
-Delete the file once a WordPress release restores `media-views.css` on the
-block editor screen. To check whether core has fixed it, temporarily rename
-the file to `uamswp-media-views-fix.php.off` and run the verify steps above.
+- **WordPress core:** not yet reported on Trac. Core ticket [#65794](https://core.trac.wordpress.org/ticket/65794) fixed a similar defect in 7.1 for the new modal's `wp-media-utils` style handle; this plugin covers the classic modal's `media-views` handle.
+- **Fixed in:** not yet. To check a new WordPress release, deactivate the plugin on a test site and run the steps under [Verify](#verify).
 
-## Environment where this was found
+## Develop
 
-- WordPress 7.1.5, multisite
-- Theme: Genesis + `uams-2020` child theme
-- ACF Pro 6.8.12, ACF Extended 0.9.2.8
-- Block editor iframed (all blocks on the affected pages are API v3)
+```bash
+composer install
+composer setup:integration            # the integration suite's own Composer setup
+composer test:unit                    # Pest
+composer test:integration             # PHPUnit 9.6 against WordPress 7.1.5 and a database
+composer stan                         # PHPStan
+composer test:pint                    # formatting (composer fix:pint to apply)
+composer test:phpcs                   # WordPress security sniffs
+composer test:refactor                # Rector, dry run
+composer check:archive                # the download holds only what the plugin runs
+npm ci && npm run spell               # cspell, with cspell.json and project-words.txt
+```
 
-## Related
+The integration suite boots WordPress through `wp-phpunit` and **drops and rebuilds every table in its test database**. Create one that nothing else uses (`mysql -u root -e 'CREATE DATABASE uamswp_media_views_fix_tests'`), check the plugin out inside a WordPress install or point `WP_TESTS_ABSPATH` at a core copy, and set `WP_MULTISITE=1` to run it as a multisite.
 
-- [Core #65794](https://core.trac.wordpress.org/ticket/65794): media-utils
-  modal styles not enqueued in 7.1 (fixed by registering `wp-media-utils`).
-  Similar symptom for the *new* modal; this plugin covers the *classic* one.
+The checks that run on every pull request, releases and the download keep-list are on the wiki: [Continuous integration](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Continuous-integration) and [Cutting a release](https://github.com/UAMS-Web/uamswp-media-views-fix/wiki/Cutting-a-release).
+
+## Credits
+
+Developed and maintained by UAMS Web Services.
+
+Developers:
+
+- Todd McKee
+
+## License
+
+GPL-3.0-or-later. Copyright (C) 2026 University of Arkansas for Medical Sciences.
