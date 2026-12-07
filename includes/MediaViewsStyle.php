@@ -35,6 +35,9 @@ final class MediaViewsStyle
      *
      * @var list<string>
      */
+    // A class constant records no line coverage, so no test can cover these mutants; the Integration
+    // suite pins the value against core's own registration instead.
+    // @pest-mutate-ignore: RemoveArrayItem
     public const CORE_DEPS = ['buttons', 'dashicons', 'wp-mediaelement'];
 
     /**
