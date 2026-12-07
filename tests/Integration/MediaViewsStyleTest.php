@@ -19,7 +19,7 @@ use UAMSWeb\MediaViewsFix\Tests\Support\IntegrationTestCase;
 
 final class MediaViewsStyleTest extends IntegrationTestCase
 {
-    /** @var list<array{0: string, 1: list<string>}> */
+    /** @var list<array{0: string, 1: array<mixed>}> */
     private array $reregistered = [];
 
     /** @var list<string> */
@@ -37,7 +37,7 @@ final class MediaViewsStyleTest extends IntegrationTestCase
         $this->notices = [];
 
         add_action(MediaViewsStyle::REREGISTERED_ACTION, function (string $reason, array $deps): void {
-            $this->reregistered[] = [$reason, array_values(array_map('strval', $deps))];
+            $this->reregistered[] = [$reason, $deps];
         }, 10, 2);
 
         // Record the notice instead of raising it, which PHPUnit would turn into an error.

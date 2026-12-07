@@ -6,7 +6,7 @@ Everything above the generated section below belongs to this repository and is e
 
 ## About this repository
 
-A temporary WordPress plugin that loads the classic media modal stylesheet (`media-views`) on block editor screens, because WordPress 7.1.5 stopped printing it there and ACF media fields still open the classic `wp.media` modal. `README.md` has the problem and the fix; `docs/DECISIONS.md` has the settled choices.
+A temporary WordPress plugin that loads the classic media modal stylesheet (`media-views`) on block editor screens, because on WordPress 7.1.5 it does not reach that screen and ACF media fields still open the classic `wp.media` modal. `README.md` has the problem and the fix; `docs/DECISIONS.md` has the settled choices.
 
 - The code is `includes/Plugin.php` (hook registration) and `includes/MediaViewsStyle.php` (enqueue, registration repair, footer fallback). The main file only guards the PHP floor, reads the version and boots.
 - The Unit suite (Pest, Brain Monkey) never loads WordPress. `tests/Support/wp-stand-ins.php` holds stand-ins for `WP_Styles`, `_WP_Dependency` and `WP_Screen` that keep a real registry, queue and done list, so tests read outcomes.

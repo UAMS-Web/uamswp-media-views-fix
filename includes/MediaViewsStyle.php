@@ -3,13 +3,14 @@
 /**
  * Keeps the classic media modal's stylesheet on the page in the block editor.
  *
- * On WordPress 7.1 the block editor screen no longer prints the `media-views`
- * stylesheet. Core blocks open the new media-utils modal, which has its own
- * stylesheet, so they look fine; an ACF image, gallery or file field still
- * opens the classic `wp.media` modal, whose scripts and templates load late in
- * the footer without the CSS. This class enqueues the stylesheet early on block
- * editor screens, registers it again if its registration is missing or broken,
- * and prints it in the footer when something asked for it too late.
+ * On WordPress 7.1.5 the `media-views` stylesheet does not reach the block
+ * editor screen, although `wp_enqueue_media()` enqueues it there. Core blocks
+ * open the new media-utils modal, which has its own stylesheet, so they look
+ * fine; an ACF image, gallery or file field still opens the classic `wp.media`
+ * modal, whose scripts and templates print without the CSS. This class enqueues
+ * the stylesheet early on block editor screens, registers it again if its
+ * registration is missing or broken, and prints it in the footer when something
+ * asked for it after the head printed.
  */
 
 declare(strict_types=1);
@@ -124,10 +125,9 @@ final class MediaViewsStyle
             $reason = 'not registered';
         }
 
-        $unavailable = self::unregistered($styles, self::CORE_DEPS);
         $deps = array_values(array_filter(
             self::CORE_DEPS,
-            static fn (string $handle): bool => ! in_array($handle, $unavailable, true)
+            static fn (string $handle): bool => $styles->query($handle, 'registered') !== false
         ));
         $suffix = wp_scripts_get_suffix();
 
@@ -150,13 +150,13 @@ final class MediaViewsStyle
      * The handles in a list that are not registered, in their original order.
      *
      * @param  array<string>  $handles
-     * @return list<string>
+     * @return array<string>
      */
     private static function unregistered(WP_Styles $styles, array $handles): array
     {
-        return array_values(array_filter(
+        return array_filter(
             $handles,
             static fn (string $handle): bool => $styles->query($handle, 'registered') === false
-        ));
+        );
     }
 }

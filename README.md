@@ -2,7 +2,7 @@
 
 Loads the classic media modal stylesheet, `/wp-includes/css/media-views.min.css`, on block editor screens, so the `wp.media` modal that ACF image, gallery and file fields open is styled on WordPress 7.1.
 
-This plugin is temporary. Remove it once a WordPress release prints the stylesheet on the block editor screen again (see [Upstream status](#upstream-status)).
+This plugin is temporary. Remove it once a WordPress release, or a fix to whatever drops the stylesheet, puts it back on the block editor screen (see [Upstream status](#upstream-status)).
 
 ## The problem
 
@@ -17,10 +17,14 @@ After the update to WordPress 7.1.5, the classic media modal opens unstyled when
 | The modal is styled | no | yes |
 
 - Core blocks (Image, Gallery and the rest) open the new modal from `@wordpress/media-utils`, which has its own stylesheet, so a page with only core blocks looks fine.
-- ACF image, gallery and file fields still open the classic `wp.media` modal. It needs `media-views.css`, which the block editor screen no longer prints.
-- The media scripts and templates are enqueued late, in the footer, and the matching stylesheet never reaches the page.
+- ACF image, gallery and file fields still open the classic `wp.media` modal. It needs `media-views.css`, which does not reach the page.
+- The media scripts and templates still print in the footer, so the modal opens, without its stylesheet.
 
 Any page with an ACF block that holds a media field gets an unstyled modal. Older pages are affected because that is where those blocks are, not because of their age. Turning off `CONCATENATE_SCRIPTS` does not change it, so the cause is not a failed `load-styles.php` request.
+
+### What is known about the cause
+
+WordPress 7.1.5 still asks for the stylesheet: `wp-admin/edit-form-blocks.php` calls `wp_enqueue_media()`, which enqueues the `media-views` style, registered in `wp_default_styles()` with the dependencies `buttons`, `dashicons` and `wp-mediaelement`. So the style is dropped somewhere between that enqueue and the admin head printing it. WordPress drops an enqueued handle without a message when one of its dependencies is not registered, which is one way that happens; something dequeuing the handle is another. The notice described under [What the plugin does](#what-the-plugin-does) tells the two apart on a real site, and the answer belongs in the core report.
 
 ## What the plugin does
 

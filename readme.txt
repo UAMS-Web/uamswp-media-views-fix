@@ -12,7 +12,7 @@ Loads the classic media modal stylesheet on block editor screens, so the wp.medi
 
 == Description ==
 
-On WordPress 7.1.5 the block editor screen no longer prints `media-views.css`. Core blocks open the new media modal and are unaffected, but ACF image, gallery and file fields open the classic `wp.media` modal, which then renders unstyled.
+On WordPress 7.1.5 `media-views.css` does not reach the block editor screen. Core blocks open the new media modal and are unaffected, but ACF image, gallery and file fields open the classic `wp.media` modal, which then renders unstyled.
 
 This plugin enqueues the stylesheet early on block editor screens, registers it again when its registration is missing or has a missing dependency, and prints it in the footer when the media modal was asked for after the head printed. The `uamswp_media_views_fix_load` filter adds other admin screens.
 
