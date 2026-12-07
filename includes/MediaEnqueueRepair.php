@@ -70,10 +70,7 @@ final class MediaEnqueueRepair
         do_action('uamswp_media_views_fix_media_repaired', $args);
         wp_trigger_error(
             __METHOD__,
-            esc_html(
-                'wp_enqueue_media() had fired, but none of its scripts were on this page; '
-                .'it ran against the registries collected for the editor iframe. Ran it again.'
-            ),
+            esc_html('wp_enqueue_media() had fired, but none of its scripts were on this page: it ran against the registries collected for the editor iframe. Ran it again.'),
             E_USER_NOTICE
         );
 
@@ -104,8 +101,16 @@ final class MediaEnqueueRepair
      */
     private static function fired(): int
     {
-        $actions = $GLOBALS['wp_actions'] ?? [];
+        $actions = $GLOBALS['wp_actions'] ?? null;
 
-        return is_array($actions) ? (int) ($actions[self::ACTION] ?? 0) : 0;
+        if (! is_array($actions) || ! isset($actions[self::ACTION])) {
+            // Every caller reads a count below 1 the same way, so a lower value here behaves identically.
+            // @pest-mutate-ignore: DecrementInteger
+            return 0;
+        }
+
+        // WordPress only ever stores an integer here; the cast narrows mixed for static analysis.
+        // @pest-mutate-ignore: RemoveIntegerCast
+        return (int) $actions[self::ACTION];
     }
 }
