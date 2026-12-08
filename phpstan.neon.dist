@@ -15,7 +15,9 @@ parameters:
 
     paths:
         - includes
+        - scripts
         - tests
+        - rector.php
         - uamswp-media-views-fix.php
 
     # The Integration suite's own Composer setup is not this repository's code.
