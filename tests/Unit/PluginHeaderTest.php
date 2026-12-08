@@ -7,6 +7,8 @@
  * its header, and nothing here names the template's slug or prefix.
  *
  * @see uamswp-media-views-fix.php
+ *
+ * @command  composer test:unit -- tests/Unit/PluginHeaderTest.php
  */
 
 declare(strict_types=1);

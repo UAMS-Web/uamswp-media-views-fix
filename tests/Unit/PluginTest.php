@@ -4,6 +4,8 @@
  * UAMSWeb\MediaViewsFix\Plugin, with WordPress mocked.
  *
  * @see includes/Plugin.php
+ *
+ * @command  composer test:unit -- tests/Unit/PluginTest.php
  */
 
 declare(strict_types=1);

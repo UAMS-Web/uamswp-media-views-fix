@@ -23,6 +23,9 @@ use WP_Styles;
 
 defined('ABSPATH') || exit;
 
+/**
+ * Enqueues, registers again and prints the media-views stylesheet where core left it off the page.
+ */
 final class MediaViewsStyle
 {
     /**
@@ -30,14 +33,14 @@ final class MediaViewsStyle
      */
     public const HANDLE = 'media-views';
 
+    // A class constant records no line coverage, so no test can cover these mutants; the Integration
+    // suite pins the value against core's own registration instead.
+    // @pest-mutate-ignore: RemoveArrayItem
     /**
      * The dependencies core registers the handle with (wp_default_styles()).
      *
      * @var list<string>
      */
-    // A class constant records no line coverage, so no test can cover these mutants; the Integration
-    // suite pins the value against core's own registration instead.
-    // @pest-mutate-ignore: RemoveArrayItem
     public const CORE_DEPS = ['buttons', 'dashicons', 'wp-mediaelement'];
 
     /**

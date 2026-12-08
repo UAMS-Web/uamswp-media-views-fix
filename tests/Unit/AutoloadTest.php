@@ -8,6 +8,8 @@
  * `includes/` that record being included and are removed afterward.
  *
  * @see includes/autoload.php
+ *
+ * @command  composer test:unit -- tests/Unit/AutoloadTest.php
  */
 
 declare(strict_types=1);
@@ -17,6 +19,9 @@ declare(strict_types=1);
  */
 final class AutoloadProbes
 {
+    /**
+     * The namespace prefix the plugin's loader answers to.
+     */
     public const PREFIX = 'UAMSWeb\\MediaViewsFix\\';
 
     /**

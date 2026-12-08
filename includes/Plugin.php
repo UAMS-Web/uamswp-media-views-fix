@@ -10,6 +10,9 @@ namespace UAMSWeb\MediaViewsFix;
 
 defined('ABSPATH') || exit;
 
+/**
+ * Boots the plugin: registers its hooks and loads its translations.
+ */
 final class Plugin
 {
     /**

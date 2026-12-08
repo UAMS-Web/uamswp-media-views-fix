@@ -4,6 +4,8 @@
  * UAMSWeb\MediaViewsFix\MediaViewsStyle, with WordPress mocked and a stand-in WP_Styles.
  *
  * @see includes/MediaViewsStyle.php
+ *
+ * @command  composer test:unit -- tests/Unit/MediaViewsStyleTest.php
  */
 
 declare(strict_types=1);
@@ -86,24 +88,29 @@ describe('should_load()', function (): void {
 
 describe('ensure_registered()', function (): void {
     it('leaves a registration whose dependencies are all registered alone', function (): void {
+        // A registration whose dependencies core has all registered
         $styles = media_views_test_styles('buttons', 'dashicons', 'wp-mediaelement');
         $styles->add('media-views', '/original.css', ['buttons', 'dashicons']);
         $original = $styles->registered['media-views'];
 
+        // Nothing should be reported or fired
         $notices = [];
         Functions\when('wp_trigger_error')->alias(static function () use (&$notices): void {
             $notices[] = func_get_args();
         });
         Actions\expectDone('uamswp_media_views_fix_reregistered')->never();
 
+        // The registration is the same object as before
         expect(MediaViewsStyle::ensure_registered($styles))->toBeFalse()
             ->and($styles->registered['media-views'])->toBe($original)
             ->and($notices)->toBe([]);
     });
 
     it('registers the handle when it is missing, with core source, dependencies and data', function (): void {
+        // A registry with core's dependencies and no media-views handle
         $styles = media_views_test_styles('buttons', 'dashicons', 'wp-mediaelement');
 
+        // The repair is announced and noticed once
         Actions\expectDone('uamswp_media_views_fix_reregistered')
             ->once()
             ->with('not registered', ['buttons', 'dashicons', 'wp-mediaelement']);
@@ -112,6 +119,7 @@ describe('ensure_registered()', function (): void {
             $notices[] = [$function, $message, $level];
         });
 
+        // The registry changed, and the notice says why
         expect(MediaViewsStyle::ensure_registered($styles))->toBeTrue()
             ->and($notices)->toBe([[
                 MediaViewsStyle::class.'::ensure_registered',
@@ -119,6 +127,7 @@ describe('ensure_registered()', function (): void {
                 E_USER_NOTICE,
             ]]);
 
+        // The new registration carries core's source, dependencies and data
         $registered = $styles->registered['media-views'];
 
         expect($registered->src)->toBe('/wp-includes/css/media-views.min.css')
