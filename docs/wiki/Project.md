@@ -1,4 +1,4 @@
-Written against v1.1.0.
+Written against v1.2.0.
 
 Where the plugin is developed, why it is the way it is, and how to report a problem.
 

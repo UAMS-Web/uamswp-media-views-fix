@@ -1,3 +1,3 @@
 [Home](Home.md) | [Adding a runtime folder](Adding-a-runtime-folder.md) | [Cutting a release](Cutting-a-release.md) | [Troubleshooting](Troubleshooting.md) | [Continuous integration](Continuous-integration.md) | [README](https://github.com/UAMS-Web/uamswp-media-views-fix#readme) | [Project](Project.md) | [Report a problem](https://github.com/UAMS-Web/uamswp-media-views-fix/issues) | [Repository](https://github.com/UAMS-Web/uamswp-media-views-fix)
 
-Written against v1.1.0. Edit these pages in [`docs/wiki/`](https://github.com/UAMS-Web/uamswp-media-views-fix/tree/main/docs/wiki) through a pull request; edits made in the wiki are overwritten by the next publish.
+Written against v1.2.0. Edit these pages in [`docs/wiki/`](https://github.com/UAMS-Web/uamswp-media-views-fix/tree/main/docs/wiki) through a pull request; edits made in the wiki are overwritten by the next publish.
