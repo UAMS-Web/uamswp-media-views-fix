@@ -7,6 +7,8 @@
  * plugin loads its classes with its own autoloader, so `composer.json` maps
  * `UAMSWeb\MediaViewsFix\` to `includes/` under `autoload-dev` for these rules to
  * see it. Without that line a rule passes over no code at all.
+ *
+ * @command  composer test:unit -- tests/Unit/ArchTest.php
  */
 
 declare(strict_types=1);

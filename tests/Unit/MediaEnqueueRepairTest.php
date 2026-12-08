@@ -7,6 +7,8 @@
  * _wp_get_iframed_editor_assets(); this suite pins the decision and the calls.
  *
  * @see includes/MediaEnqueueRepair.php
+ *
+ * @command  composer test:unit -- tests/Unit/MediaEnqueueRepairTest.php
  */
 
 declare(strict_types=1);
@@ -84,10 +86,12 @@ describe('repair()', function (): void {
 
 describe('repair_if_needed()', function (): void {
     it('takes back one count and runs wp_enqueue_media() again', function (): void {
+        // A page where the action fired but the media scripts never registered
         media_repair_test_state(1, ['registered']);
         Functions\when('get_post')->justReturn();
         Functions\when('esc_html')->returnArg();
 
+        // Record the action's count at the moment wp_enqueue_media() is called again
         $countAtCall = null;
         Functions\expect('wp_enqueue_media')->once()->with([])->andReturnUsing(
             static function () use (&$countAtCall): void {
@@ -96,6 +100,7 @@ describe('repair_if_needed()', function (): void {
         );
         Actions\expectDone(MediaEnqueueRepair::REPAIRED_ACTION)->once()->with([]);
 
+        // Collect the notice the repair raises
         $notices = [];
         Functions\when('wp_trigger_error')->alias(
             static function (string $function, string $message, int $level) use (&$notices): void {
@@ -103,6 +108,7 @@ describe('repair_if_needed()', function (): void {
             }
         );
 
+        // The repair runs, wp_enqueue_media() saw the count taken back, and the notice says what happened
         expect(MediaEnqueueRepair::repair_if_needed())->toBeTrue()
             ->and($countAtCall)->toBe(0)
             ->and($notices)->toBe([[
@@ -113,12 +119,17 @@ describe('repair_if_needed()', function (): void {
     });
 
     it('passes the current post', function (): void {
+        // A page where the action fired but the media scripts never registered
         media_repair_test_state(1, ['registered']);
+
+        // The current post, with only the ID the plugin reads
         $post = (new ReflectionClass(WP_Post::class))->newInstanceWithoutConstructor();
         $post->ID = 42;
         Functions\when('get_post')->justReturn($post);
         Functions\when('esc_html')->returnArg();
         Functions\when('wp_trigger_error')->justReturn();
+
+        // Both the repeated call and the action it fires carry the post
         Functions\expect('wp_enqueue_media')->once()->with(['post' => 42]);
         Actions\expectDone(MediaEnqueueRepair::REPAIRED_ACTION)->once()->with(['post' => 42]);
 
