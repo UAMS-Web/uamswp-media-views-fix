@@ -10,6 +10,10 @@ inputs:
     description: Also install the Integration suite's own Composer setup (tests/Integration).
     required: false
     default: 'true'
+  coverage:
+    description: The coverage driver setup-php installs, such as pcov; none installs no driver and keeps PHP faster.
+    required: false
+    default: none
 
 runs:
   using: composite
@@ -18,7 +22,7 @@ runs:
       uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ inputs.php-version }}
-        coverage: none
+        coverage: ${{ inputs.coverage }}
         tools: composer:v2
 
     - name: Determine Composer cache directory

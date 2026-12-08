@@ -21,6 +21,7 @@
     <source>
         <include>
             <directory suffix=".php">./includes</directory>
+            <file>./uamswp-media-views-fix.php</file>
         </include>
     </source>
 </phpunit>

@@ -39,7 +39,7 @@ declare(strict_types=1);
 use UAMSWeb\MediaViewsFix\Plugin;
 
 // Stop when the file is requested directly, outside WordPress, so nothing below runs without its functions
-defined('ABSPATH') || exit;
+defined('ABSPATH') || exit; // @codeCoverageIgnore
 
 /*
  * The floor guard. `Requires PHP` in the header stops an install on an older
@@ -49,6 +49,8 @@ defined('ABSPATH') || exit;
 
 // Check whether the running PHP is older than the 8.2 floor the plugin is written for
 if (version_compare(PHP_VERSION, '8.2', '<')) {
+    // PHP_VERSION is a constant, so no test on a supported PHP can reach this branch; the floor lint job only parses it on the floor
+    // @codeCoverageIgnoreStart
     // Tell administrators why the plugin is inactive, in place of a fatal error
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
@@ -58,6 +60,7 @@ if (version_compare(PHP_VERSION, '8.2', '<')) {
 
     // Stop the plugin from loading, so none of its code runs on an unsupported PHP
     return;
+    // @codeCoverageIgnoreEnd
 }
 
 // Define the version constant. The header's Version is the only place the release number is written.
