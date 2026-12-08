@@ -18,14 +18,30 @@ namespace UAMSWeb\MediaViewsFix\Tests\Integration;
 use UAMSWeb\MediaViewsFix\MediaEnqueueRepair;
 use UAMSWeb\MediaViewsFix\Tests\Support\IntegrationTestCase;
 
+/**
+ * Runs the media enqueue repair against the real registries and the real wp_enqueue_media().
+ *
+ * @command  composer test:integration -- --filter MediaEnqueueRepairTest
+ */
 final class MediaEnqueueRepairTest extends IntegrationTestCase
 {
-    /** @var list<array<mixed>> */
+    /**
+     * The arguments of every repair the plugin reported, in order.
+     *
+     * @var list<array<mixed>>
+     */
     private array $repaired = [];
 
-    /** @var list<string> */
+    /**
+     * The messages of the notices raised while the test ran.
+     *
+     * @var list<string>
+     */
     private array $notices = [];
 
+    /**
+     * Start each test from fresh registries, a block editor post screen and recorders for what the code fires and logs.
+     */
     public function set_up(): void
     {
         parent::set_up();
@@ -53,6 +69,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         }, 10, 2);
     }
 
+    /**
+     * Restore the registries, the screen and the action counts this test changed.
+     */
     public function tear_down(): void
     {
         $GLOBALS['wp_styles'] = null;
@@ -64,11 +83,17 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         parent::tear_down();
     }
 
+    /**
+     * The repair is hooked to admin_enqueue_scripts at priority 0.
+     */
     public function test_registers_the_repair_at_priority_0(): void
     {
         $this->assertSame(0, has_action('admin_enqueue_scripts', [MediaEnqueueRepair::class, 'repair']));
     }
 
+    /**
+     * Control: without the repair, core's own call returns early and the media scripts never load.
+     */
     public function test_core_loses_the_media_scripts_when_the_first_call_runs_inside_the_iframe_collection(): void
     {
         $this->enqueueMediaInsideTheIframeCollection();
@@ -82,6 +107,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertFalse(wp_style_is('media-views', 'enqueued'));
     }
 
+    /**
+     * The repair runs wp_enqueue_media() again, so the media scripts land in this page's registries.
+     */
     public function test_runs_wp_enqueue_media_again_against_this_pages_registries(): void
     {
         $this->enqueueMediaInsideTheIframeCollection();
@@ -98,6 +126,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertCount(1, $this->notices);
     }
 
+    /**
+     * The repair gives wp_enqueue_media() the current post, as core's own call does.
+     */
     public function test_passes_the_current_post(): void
     {
         $post = self::factory()->post->create_and_get();
@@ -114,6 +145,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertSame([['post' => $post->ID]], $this->repaired);
     }
 
+    /**
+     * The repair runs wp_enqueue_media() once, and the action's count ends one higher than it began.
+     */
     public function test_runs_once(): void
     {
         $this->enqueueMediaInsideTheIframeCollection();
@@ -123,6 +157,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertCount(1, $this->repaired);
     }
 
+    /**
+     * A wp_enqueue_media() call that reached the page's registries is not repeated.
+     */
     public function test_leaves_a_normal_call_alone(): void
     {
         wp_enqueue_media();
@@ -133,6 +170,9 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertSame([], $this->notices);
     }
 
+    /**
+     * A page where wp_enqueue_media() never ran is left alone.
+     */
     public function test_leaves_a_page_without_the_media_modal_alone(): void
     {
         $this->assertFalse(MediaEnqueueRepair::repair_if_needed());

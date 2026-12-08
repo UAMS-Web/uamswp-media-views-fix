@@ -14,13 +14,25 @@
 declare(strict_types=1);
 
 if (! class_exists('_WP_Dependency')) {
+    /**
+     * One registered style: the handle, source, dependencies, version and extra data core keeps for it.
+     */
     final class _WP_Dependency
     {
-        /** @var array<string, mixed> */
+        /**
+         * The extra data added with add_data(), by key.
+         *
+         * @var array<string, mixed>
+         */
         public array $extra = [];
 
         /**
-         * @param  array<string>  $deps
+         * Hold one registration.
+         *
+         * @param  string  $handle  The name the style is registered under.
+         * @param  string|false  $src  The stylesheet's URL, or false for a handle that groups dependencies.
+         * @param  array<string>  $deps  The handles that must print before this one.
+         * @param  string|bool|null  $ver  The version added to the URL, or false for none.
          */
         public function __construct(
             public string $handle,
@@ -32,15 +44,30 @@ if (! class_exists('_WP_Dependency')) {
 }
 
 if (! class_exists('WP_Styles')) {
+    /**
+     * A style registry that answers query() as core's does, from a real registry, queue and done list.
+     */
     class WP_Styles
     {
-        /** @var array<string, _WP_Dependency> */
+        /**
+         * Every registered style, by handle.
+         *
+         * @var array<string, _WP_Dependency>
+         */
         public array $registered = [];
 
-        /** @var list<string> */
+        /**
+         * The handles enqueued, in order.
+         *
+         * @var list<string>
+         */
         public array $queue = [];
 
-        /** @var list<string> */
+        /**
+         * The handles printed, in order.
+         *
+         * @var list<string>
+         */
         public array $done = [];
 
         /**
@@ -57,6 +84,9 @@ if (! class_exists('WP_Styles')) {
             return true;
         }
 
+        /**
+         * Attach extra data to a registered style; false when the handle is not registered.
+         */
         public function add_data(string $handle, string $key, mixed $value): bool
         {
             if (! isset($this->registered[$handle])) {
@@ -68,16 +98,27 @@ if (! class_exists('WP_Styles')) {
             return true;
         }
 
+        /**
+         * Drop a style's registration.
+         */
         public function remove(string $handle): void
         {
             unset($this->registered[$handle]);
         }
 
+        /**
+         * Queue a style to print.
+         */
         public function enqueue(string $handle): void
         {
             $this->queue[] = $handle;
         }
 
+        /**
+         * Answer whether a style is registered, enqueued or done, as core's query() does.
+         *
+         * @return bool|_WP_Dependency The registration for 'registered', true or false for the other statuses.
+         */
         public function query(string $handle, string $status = 'registered'): bool|_WP_Dependency
         {
             return match ($status) {
@@ -106,10 +147,19 @@ if (! class_exists('WP_Styles')) {
 }
 
 if (! class_exists('WP_Screen')) {
+    /**
+     * An admin screen, final with a private constructor as in core.
+     */
     final class WP_Screen
     {
+        /**
+         * Whether the screen is the block editor.
+         */
         private bool $blockEditor = false;
 
+        /**
+         * Closed, as core closes it, so a test cannot build a screen.
+         */
         private function __construct() {}
 
         /**
@@ -128,8 +178,14 @@ if (! class_exists('WP_Screen')) {
 
 // WP_Post carries only the ID the plugin reads.
 if (! class_exists('WP_Post')) {
+    /**
+     * A post, holding only the ID the plugin reads.
+     */
     final class WP_Post
     {
+        /**
+         * The post's ID.
+         */
         public int $ID = 0;
     }
 }

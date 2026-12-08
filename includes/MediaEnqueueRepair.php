@@ -22,6 +22,9 @@ use WP_Post;
 
 defined('ABSPATH') || exit;
 
+/**
+ * Repairs a wp_enqueue_media() call that WordPress sent to discarded registries, by running it again.
+ */
 final class MediaEnqueueRepair
 {
     /**
