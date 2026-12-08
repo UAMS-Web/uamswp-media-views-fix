@@ -39,7 +39,7 @@ declare(strict_types=1);
 use UAMSWeb\MediaViewsFix\Plugin;
 
 // Stop when the file is requested directly, outside WordPress, so nothing below runs without its functions
-defined('ABSPATH') || exit;
+defined('ABSPATH') || exit; // @codeCoverageIgnore
 
 /*
  * The floor guard. `Requires PHP` in the header stops an install on an older
