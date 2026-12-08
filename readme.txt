@@ -4,7 +4,7 @@ Tags: media, acf, block editor
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -26,6 +26,9 @@ It is a temporary workaround: remove it once a WordPress release prints the styl
 2. Activate it for the network. It stores nothing and has no settings.
 
 == Changelog ==
+
+= 1.2.0 =
+* Load the plugin's translations from its `languages` folder, and ship a language template for translators.
 
 = 1.1.0 =
 * Run `wp_enqueue_media()` again when its first run went to the registries collected for the editor iframe, which left the media scripts off the page.

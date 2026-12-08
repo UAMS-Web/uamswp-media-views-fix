@@ -1,4 +1,4 @@
-Written against v1.1.0.
+Written against v1.2.0.
 
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix. The plugin has no settings screen, so every entry here is a development, download or load problem.
 
