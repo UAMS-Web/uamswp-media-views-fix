@@ -6,7 +6,7 @@ name: CI
 #
 # The organization variable `RUN_REMOTE_CI` is the switch (UAMS-Web/uams-claude-skills#1016).
 # A public repository does not receive it, so every job runs on every pull request. A private
-# repository does: unless the value is `true`, `checks`, `legs`, `integration` and `spell` are
+# repository does: unless the value is `true`, `checks`, `legs`, `integration`, `coverage` and `spell` are
 # skipped before a runner is dispatched, and `CI` reports success after printing that no chain
 # ran. That success is not a gate, so a private repository must not require `CI` in a ruleset
 # while the variable is off. The test is `repository.private` or the value `true`, because an
@@ -32,7 +32,7 @@ name: CI
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`; not in a private
 # repository while the switch is off). It `needs:` the
-# call, `legs`, `integration` and `spell`, runs `if: always()`, and fails unless every needed job reports
+# call, `legs`, `integration`, `coverage` and `spell`, runs `if: always()`, and fails unless every needed job reports
 # `success`: a `skipped` or `cancelled` job fails it (the switch above is the one exception). The call ends in a `Chain result` job
 # that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
@@ -143,6 +143,22 @@ jobs:
           curl -fsSL "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz -C "$WP_TESTS_ABSPATH" --strip-components=1
       - run: composer test:integration
 
+  # Line coverage of every shipped PHP file by the Unit suite, with PCOV, failing under 100%
+  # (`composer test:coverage`). Mutation testing covers `includes/` only and the Integration suite
+  # reports no coverage, so this is the one job that reads the main plugin file's coverage.
+  coverage:
+    name: Coverage (Unit suite)
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          integration: 'false'
+          coverage: pcov
+      - run: composer test:coverage
+
   # cspell over the repository, as `npm run spell` runs it locally (the shared `spell-check` skill's
   # job). It needs no PHP, so it stands beside the chain rather than in it.
   spell:
@@ -162,7 +178,7 @@ jobs:
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, legs, integration, spell]
+    needs: [checks, legs, integration, coverage, spell]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
