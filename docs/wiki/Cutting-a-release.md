@@ -1,4 +1,4 @@
-Written against v1.2.0.
+Written against v1.2.1.
 
 The plugin publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand.
 

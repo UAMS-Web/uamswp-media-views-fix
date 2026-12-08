@@ -4,7 +4,7 @@
  * Plugin Name:       UAMSWP Media Views CSS Fix
  * Plugin URI:        https://github.com/UAMS-Web/uamswp-media-views-fix
  * Description:       Loads the classic media modal stylesheet (media-views.css) on block editor screens, so the wp.media modal that ACF image, gallery and file fields open is styled on WordPress 7.1.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.8
  * Requires PHP:      8.2
  * Author:            UAMS Web Services
