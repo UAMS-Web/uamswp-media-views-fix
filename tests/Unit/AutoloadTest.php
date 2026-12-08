@@ -63,7 +63,10 @@ final class AutoloadProbes
             array_unshift($folders, $parent);
         }
 
-        mkdir($dir, 0777, true);
+        if ($folders !== []) {
+            mkdir($dir, 0777, true);
+        }
+
         file_put_contents($path, "<?php\n\\AutoloadProbes::\$included['{$marker}'] = true;\n");
         self::$created = [...self::$created, ...$folders, $path];
 
