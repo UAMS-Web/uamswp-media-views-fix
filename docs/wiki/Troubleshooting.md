@@ -1,5 +1,3 @@
-Written against v1.2.1.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix. The plugin has no settings screen, so every entry here is a development, download or load problem.
 
 - [Refusing to run: the Integration suite's own Composer setup is not installed](#refusing-to-run-the-integration-suites-own-composer-setup-is-not-installed)

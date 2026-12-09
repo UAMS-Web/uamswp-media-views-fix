@@ -1,5 +1,3 @@
-Written against v1.2.1.
-
 Where the plugin is developed, why it is the way it is, and how to report a problem.
 
 - [Report a problem](https://github.com/UAMS-Web/uamswp-media-views-fix/issues): an issue in the repository, with what happened and what you expected.

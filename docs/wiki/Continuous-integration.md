@@ -1,5 +1,3 @@
-Written against v1.2.1.
-
 The plugin is public and runs its checks in GitHub Actions, from `.github/workflows/ci.yml`. It runs on every pull request, on every push to `main`, by hand, and every Monday at 07:17 UTC, which runs the full mutation pass over every class in the plugin.
 
 ## The jobs

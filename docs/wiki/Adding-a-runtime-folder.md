@@ -1,5 +1,3 @@
-Written against v1.2.1.
-
 The plugin needs a new folder at run time (`assets/`, `templates/`, a committed library), and it has to reach the sites that install the plugin.
 
 ## Why the download needs a keep-list
