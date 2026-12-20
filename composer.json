@@ -72,13 +72,5 @@
         "test:refactor": "Show what Rector would change; fails when it would change anything.",
         "build": "Build the upload ZIP from the download keep-list into build/.",
         "check:archive": "Check that a branch download holds only what the plugin runs."
-    },
-    "repositories": [
-        {
-            "name": "patches-pest-plugin-mutate",
-            "type": "vcs",
-            "url": "https://github.com/UAMS-Web/patches-pest-plugin-mutate.git",
-            "no-api": true
-        }
-    ]
+    }
 }
