@@ -62,7 +62,7 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
             $this->repaired[] = $args;
         });
 
-        // Record the notice instead of raising it; core fires this action before it reads WP_DEBUG or the filter.
+        // Record the notice instead of raising it; since WordPress 7.0 core fires this action before it reads WP_DEBUG or the filter.
         add_filter('wp_trigger_error_trigger_error', '__return_false');
         add_action('wp_trigger_error_always_run', function (string $function, string $message): void {
             $this->notices[] = $message;
@@ -123,7 +123,10 @@ final class MediaEnqueueRepairTest extends IntegrationTestCase
         $this->assertTrue(wp_style_is('imgareaselect', 'enqueued'));
         $this->assertSame(1, did_action(MediaEnqueueRepair::ACTION));
         $this->assertSame([[]], $this->repaired);
-        $this->assertCount(1, $this->notices);
+
+        if (self::recordsNotices()) {
+            $this->assertCount(1, $this->notices);
+        }
     }
 
     /**

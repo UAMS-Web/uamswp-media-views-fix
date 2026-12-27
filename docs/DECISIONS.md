@@ -81,3 +81,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** `all-platform-jobs: pest`, which keeps the audit of the annotations on Linux today, but has to be edited in each plugin that turns on another job the chain runs on three systems. Linux for every job, which `UAMS-Web/wordpress-plugin-template#117` chose and `UAMS-Web/uams-claude-skills#1387` supersedes.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/86
+
+## 2026-12-27 The integration suite also runs at the floor, WordPress 6.8 on PHP 8.2 (#85)
+
+**Decision.** `integration` gains a third leg, `Integration (floor)`: WordPress 6.8 on PHP 8.2, single site. `CI` needs it through the `integration` job. `tests/Integration/composer.json` resolves against PHP 8.2 (`config.platform.php` is `8.2.0`), which moves `doctrine/instantiator` from 2.1.0, which needs PHP 8.4, to 2.0.0. The leg does not install the root Composer setup, whose tools need PHP 8.4. The other legs keep WordPress 7.1.5 and `wp-phpunit` stays at `~7.1.0`, as decided on 2026-12-07. Two sets of assertions depend on the WordPress version: core reports an unregistered dependency since 6.9.1, and a test can record a `wp_trigger_error()` notice with `WP_DEBUG` off since 7.0. `minimum_supported_wp_version` in `phpcs.xml.dist` is now 6.8, to match the header.
+
+**Why.** Static analysis against 6.8 stubs and a PHP 8.2 syntax check run no code, so nothing showed that the plugin works on the versions its header declares.
+
+**Rejected.** The shared chain's own integration job, which has no multisite leg. Turning `WP_DEBUG` on for the suite so that 6.8 records the notices too, because core would then raise each notice inside PHPUnit.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/85

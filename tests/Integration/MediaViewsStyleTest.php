@@ -5,7 +5,7 @@
  *
  * A class-based PHPUnit 9.6 test, run from tests/Integration's own Composer
  * setup, because WordPress' test suite supports PHPUnit 9 only. CI runs it on
- * WordPress 7.1.5, single site and multisite.
+ * WordPress 7.1.5, single site and multisite, and on the plugin's floor, WordPress 6.8.
  *
  * @see includes/MediaViewsStyle.php
  */
@@ -58,7 +58,7 @@ final class MediaViewsStyleTest extends IntegrationTestCase
             $this->reregistered[] = [$reason, $deps];
         }, 10, 2);
 
-        // Record the notice instead of raising it, which PHPUnit would turn into an error. Core fires
+        // Record the notice instead of raising it, which PHPUnit would turn into an error. Since WordPress 7.0 core fires
         // wp_trigger_error_always_run before it reads WP_DEBUG or this filter, so the record holds either way.
         add_filter('wp_trigger_error_trigger_error', '__return_false');
         add_action('wp_trigger_error_always_run', function (string $function, string $message): void {
@@ -151,8 +151,11 @@ final class MediaViewsStyleTest extends IntegrationTestCase
         $suffix = wp_scripts_get_suffix();
         $this->assertStringContainsString('/wp-includes/css/media-views'.$suffix.'.css', $this->printQueue());
         $this->assertSame([['not registered', MediaViewsStyle::CORE_DEPS]], $this->reregistered);
-        $this->assertCount(1, $this->notices);
-        $this->assertStringContainsString('not registered', $this->notices[0]);
+
+        if (self::recordsNotices()) {
+            $this->assertCount(1, $this->notices);
+            $this->assertStringContainsString('not registered', $this->notices[0]);
+        }
     }
 
     /**
@@ -161,7 +164,9 @@ final class MediaViewsStyleTest extends IntegrationTestCase
     public function test_a_missing_dependency_drops_the_stylesheet_until_it_is_registered_again(): void
     {
         // Since WordPress 6.9.1 core reports the unregistered dependency when it drops the handle.
-        $this->setExpectedIncorrectUsage('WP_Styles::add');
+        if (is_wp_version_compatible('6.9.1')) {
+            $this->setExpectedIncorrectUsage('WP_Styles::add');
+        }
 
         wp_deregister_style(MediaViewsStyle::HANDLE);
         wp_register_style(MediaViewsStyle::HANDLE, '/wp-includes/css/media-views.css', ['buttons', 'uamswp-not-a-handle']);
@@ -175,7 +180,10 @@ final class MediaViewsStyleTest extends IntegrationTestCase
 
         $this->assertStringContainsString('media-views-css', $this->printQueue());
         $this->assertSame([['registered with missing dependencies: uamswp-not-a-handle', MediaViewsStyle::CORE_DEPS]], $this->reregistered);
-        $this->assertCount(1, $this->notices);
+
+        if (self::recordsNotices()) {
+            $this->assertCount(1, $this->notices);
+        }
     }
 
     /**
