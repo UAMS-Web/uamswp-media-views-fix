@@ -71,3 +71,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A filter such as `uamswp_media_views_fix_repair_notice` that lets a debug site silence the notice, because it adds public API to a plugin meant to be removed. Raising the notice once per request through other means, because the repair already runs once.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/9
+
+## 2026-12-27 The jobs follow the runners of the shared chain, and the `legs` job goes (#86)
+
+**Decision.** The `checks` call keeps `linux-only: false`, so each job runs on the systems the shared chain classifies it for: the unit suite on Linux, Windows and macOS, the other jobs on Linux. The `legs` job is removed. Both settings came with the plugin template, and no earlier entry here covers them.
+
+**Why.** `UAMS-Web/uams-claude-skills#1387` sets one rule for each type of job in every public plugin. Unit tests use file paths and run commands, which differ between systems, and the plugins are developed on Windows and macOS. `legs` proves each release of the shared chain, which `UAMS-Web/wordpress-plugin-template` does for every repository. Until the chain moves the audit of the mutation annotations to Linux, that job runs on three systems as well.
+
+**Rejected.** `all-platform-jobs: pest`, which keeps the audit of the annotations on Linux today, but has to be edited in each plugin that turns on another job the chain runs on three systems. Linux for every job, which `UAMS-Web/wordpress-plugin-template#117` chose and `UAMS-Web/uams-claude-skills#1387` supersedes.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/86
