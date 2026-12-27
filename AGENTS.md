@@ -10,7 +10,7 @@ A temporary WordPress plugin for WordPress 7.1.5 block editor screens where an A
 
 - The code is `includes/Plugin.php` (hook registration), `includes/MediaEnqueueRepair.php` (runs `wp_enqueue_media()` again) and `includes/MediaViewsStyle.php` (stylesheet enqueue, registration repair, footer fallback). The main file only guards the PHP floor, reads the version and boots.
 - The Unit suite (Pest, Brain Monkey) never loads WordPress. `tests/Support/wp-stand-ins.php` holds stand-ins for `WP_Styles`, `_WP_Dependency` and `WP_Screen` that keep a real registry, queue and done list, so tests read outcomes.
-- The Integration suite (PHPUnit 9.6, `tests/Integration/`, its own `composer.json`) runs on WordPress 7.1.5 and drops its test database's tables on every run. Keep `WP_VERSION` in `ci.yml` and the `wp-phpunit` pin in step.
+- The Integration suite (PHPUnit 9.6, `tests/Integration/`, its own `composer.json`) runs on WordPress 7.1.5 and drops its test database's tables on every run. CI also runs it at the plugin's floor, WordPress 6.8 on PHP 8.2. Keep the 7.1.5 legs' `wordpress` value in `ci.yml` and the `wp-phpunit` pin in step.
 - Everything the plugin runs is in the keep-list in `.gitattributes`; a new runtime folder needs its `-export-ignore` line, and `composer check:archive` must pass.
 - When a WordPress release fixes the defect, record it under "Upstream status" in `README.md` before the plugin is retired.
 

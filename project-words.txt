@@ -17,7 +17,7 @@
 # action the setup action uses; `uamswp` is the prefix of UAMS-Web repository names.
 # This plugin's own words, each a name that cannot be reworded: `dashicons` and `mediaelement` are parts of
 # the core style handles `dashicons` and `wp-mediaelement` that `media-views` depends on; `Trac` is the name of
-# WordPress core's issue tracker.
+# WordPress core's issue tracker; `instantiator` is part of the Composer package name `doctrine/instantiator`.
 # `audiovideo`, `iframed` and `imgareaselect` are parts of the core handles `media-audiovideo` and `imgareaselect`
 # and of the core function `_wp_get_iframed_editor_assets()` that the media enqueue repair names.
 absint
@@ -280,6 +280,7 @@ inrun
 inscore
 insipidus
 inspectable
+instantiator
 insteadof
 institutionalcomplex
 Interventional
