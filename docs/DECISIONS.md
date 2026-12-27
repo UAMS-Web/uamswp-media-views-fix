@@ -71,3 +71,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A filter such as `uamswp_media_views_fix_repair_notice` that lets a debug site silence the notice, because it adds public API to a plugin meant to be removed. Raising the notice once per request through other means, because the repair already runs once.
 
 **Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/9
+
+## 2026-12-27 Only the unit suite runs on Windows and macOS, and the `legs` job goes (#86)
+
+**Decision.** The `checks` call sets `all-platform-jobs: pest` in place of `linux-only: false`, and the `legs` job is removed. Pest keeps its three runners, and every other job runs on Linux. Both settings came with the plugin template, and no earlier entry here covers them.
+
+**Why.** `legs` and `linux-only: false` prove each release of the shared chain, and `UAMS-Web/wordpress-plugin-template` does that for every repository. The other job they put on Windows and macOS, the audit of the mutation annotations, guards against a CRLF checkout, and `.gitattributes` pins LF.
+
+**Rejected.** Dropping Pest on Windows and macOS as well, as the template decided for the plugins made from it (`UAMS-Web/wordpress-plugin-template#117`): later decisions in other public repositories keep those runs, and `UAMS-Web/uams-claude-skills#1387` asks which applies to every public plugin.
+
+**Companion.** https://github.com/UAMS-Web/uamswp-media-views-fix/issues/86
