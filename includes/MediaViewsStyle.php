@@ -33,9 +33,6 @@ final class MediaViewsStyle
      */
     public const HANDLE = 'media-views';
 
-    // A class constant records no line coverage, so no test can cover these mutants; the Integration
-    // suite pins the value against core's own registration instead.
-    // @pest-mutate-ignore: RemoveArrayItem
     /**
      * The dependencies core registers the handle with (wp_default_styles()).
      *

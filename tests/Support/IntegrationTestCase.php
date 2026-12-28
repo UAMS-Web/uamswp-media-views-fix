@@ -33,6 +33,17 @@ abstract class IntegrationTestCase extends WP_UnitTestCase
     }
 
     /**
+     * Whether a test can record what wp_trigger_error() is given while WP_DEBUG is off.
+     *
+     * The action that allows it, wp_trigger_error_always_run, is new in WordPress 7.0. Before that,
+     * wp_trigger_error() returns at once. The Unit suite covers the notices on every version.
+     */
+    protected static function recordsNotices(): bool
+    {
+        return is_wp_version_compatible('7.0');
+    }
+
+    /**
      * Forget that an action fired, as if it never had, by removing its count from `$wp_actions`.
      */
     protected static function forgetAction(string $action): void
